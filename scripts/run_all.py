@@ -1,0 +1,23 @@
+"""Run steps 0-3 and the check-in summary in order (no Snakemake needed).
+
+    python scripts/run_all.py             # everything
+    python scripts/run_all.py --from 1    # skip the download
+"""
+import argparse
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+STEPS = ["00_download.py", "01_sc_qc_integrate.py", "02_sc_annotate.py", "03_association.py", "checkin_summary.py"]
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--from", dest="start", type=int, default=0, help="first step number to run (0-3, 4 = summary only)")
+args = ap.parse_args()
+
+for script in STEPS[args.start:]:
+    print(f"\n=== {script} ===", flush=True)
+    rc = subprocess.call([sys.executable, str(HERE / script)])
+    if rc != 0:
+        sys.exit(f"{script} failed with exit code {rc}")
+print("\nAll steps finished. See docs/CHECKIN.md and results/.")

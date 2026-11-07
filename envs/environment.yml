@@ -1,0 +1,19 @@
+# conda env create -f envs/environment.yml && conda activate melanoma-ici
+name: melanoma-ici
+channels: [conda-forge, bioconda]
+dependencies:
+  - python=3.11
+  - scanpy>=1.10
+  - harmonypy
+  - leidenalg
+  - python-igraph
+  - scikit-learn
+  - statsmodels
+  - pandas
+  - matplotlib
+  - seaborn
+  - openpyxl
+  - pyyaml
+  - tabulate
+  - snakemake-minimal>=8
+  # Steps 5-7 (later): salmon, fastqc, multiqc, and an R env with limma, tximport, singscore, pROC

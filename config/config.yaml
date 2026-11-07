@@ -1,0 +1,80 @@
+# Single source of truth for paths, parameters and gene sets.
+seed: 718
+
+paths:
+  raw: data/raw
+  processed: data/processed
+  figures: results/figures
+  tables: results/tables
+
+# ---- Data sources (all public, no application) ----------------------------
+cohorts:
+  sade_feldman:
+    role: discovery
+    accession: GSE120575
+    source: GEO
+    suppl_url: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE120nnn/GSE120575/suppl/
+    assay: scRNA-seq (Smart-seq2, CD45+ cells)
+    published_n: "16,291 cells; 48 biopsies from 32 patients; 19 pretreatment"
+  hugo:
+    role: validation
+    accession: GSE78220
+    source: GEO
+    suppl_url: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE78nnn/GSE78220/suppl/
+    assay: bulk RNA-seq; anti-PD-1
+    published_n: "28 tumors (15 responder / 13 non-responder)"
+  riaz:
+    role: validation
+    accession: GSE91061
+    source: GEO
+    suppl_url: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE91nnn/GSE91061/suppl/
+    assay: bulk RNA-seq; nivolumab
+    published_n: "51 pretreatment samples"
+  gide:
+    role: validation
+    accession: PRJEB23709
+    source: ENA (raw) / Zenodo (processed fallback)
+    zenodo_record: https://zenodo.org/record/6968597
+    assay: bulk RNA-seq; anti-PD-1 +/- anti-CTLA-4
+    published_n: "pretreatment n to confirm on download"
+    optional: true
+  liu:
+    role: validation
+    accession: mel_dfci_2019
+    source: cBioPortal
+    url: https://cbioportal-datahub.s3.amazonaws.com/mel_dfci_2019.tar.gz
+    assay: bulk RNA-seq; anti-PD-1
+    published_n: "121 patients with RNA-seq"
+    optional: true
+
+# ---- Step 1: QC and integration ---------------------------------------------
+qc:
+  min_genes_per_cell: 200     # cells below this are dropped
+  min_cells_per_gene: 10      # genes detected in fewer cells are dropped
+  n_hvg: 2000
+  n_pcs: 30
+  batch_key: sample           # Harmony corrects biopsy-level effects
+  leiden_resolution: 1.0
+
+# ---- Step 2: marker-based annotation ----------------------------------------
+# Lineage first, then CD8 T cells split into memory-like vs exhausted.
+markers:
+  CD8_T: [CD8A, CD8B, CD3E]
+  CD4_T: [CD4, IL7R, CD3E]
+  Treg: [FOXP3, IL2RA, CTLA4]
+  NK: [NCAM1, KLRD1, NKG7, GNLY]
+  B: [MS4A1, CD79A, CD19]
+  Plasma: [MZB1, JCHAIN, IGHG1]
+  Myeloid: [CD14, CD68, LYZ, C1QA, CSF1R]
+  DC: [CLEC9A, FCER1A, CD1C, LILRA4]
+cd8_states:
+  CD8_memory_like: [TCF7, IL7R, SELL, CCR7]
+  CD8_exhausted: [HAVCR2, ENTPD1, LAG3, PDCD1, TOX]
+
+# ---- Baselines for steps 6-7 (not used yet) ---------------------------------
+baselines:
+  ayers_tcell_inflamed: [CCL5, CD27, CD274, CD276, CD8A, CMKLR1, CXCL9, CXCR6,
+                         HLA-DQA1, HLA-DRB1, HLA-E, IDO1, LAG3, NKG7, PDCD1LG2,
+                         PSMB10, STAT1, TIGIT]
+  cd8a: [CD8A]
+  tcf7: [TCF7]

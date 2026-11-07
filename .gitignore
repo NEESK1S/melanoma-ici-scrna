@@ -1,0 +1,12 @@
+# data and large outputs stay out of git
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+*.h5ad
+logs/
+.snakemake/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
+tests/fixture/

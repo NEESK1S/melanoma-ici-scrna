@@ -1,0 +1,34 @@
+# snakemake --cores 4            runs steps 0-3 + check-in summary
+# Steps 4-7 are added as they are implemented.
+RAW = "data/raw/sade_feldman"
+PROC = "data/processed"
+TAB = "results/tables"
+
+rule all:
+    input:
+        f"{TAB}/state_association_pre.tsv",
+        "docs/CHECKIN.md",
+
+rule download:
+    output: directory(RAW)
+    shell: "python scripts/00_download.py --cohorts sade_feldman hugo riaz"
+
+rule qc_integrate:
+    input: RAW
+    output: f"{PROC}/sc_integrated.h5ad", f"{TAB}/qc_per_sample.tsv"
+    shell: "python scripts/01_sc_qc_integrate.py"
+
+rule annotate:
+    input: f"{PROC}/sc_integrated.h5ad"
+    output: f"{PROC}/sc_annotated.h5ad", f"{TAB}/cluster_annotation.tsv"
+    shell: "python scripts/02_sc_annotate.py"
+
+rule association:
+    input: f"{PROC}/sc_annotated.h5ad"
+    output: f"{TAB}/state_association_pre.tsv", f"{PROC}/pseudobulk_pre.tsv.gz"
+    shell: "python scripts/03_association.py"
+
+rule checkin:
+    input: f"{TAB}/state_association_pre.tsv"
+    output: "docs/CHECKIN.md", f"{TAB}/data_summary.tsv"
+    shell: "python scripts/checkin_summary.py"
