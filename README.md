@@ -14,16 +14,23 @@ RNA-seq cohorts (Hugo, Riaz, Gide, Liu) against the Ayers profile, CD8A and TCF7
 
 | Step | Script | Status |
 |---|---|---|
-| 0. Download public data | `scripts/00_download.py` | implemented |
-| 1. QC, log-variance HVGs, PCA, Harmony, UMAP, Leiden | `scripts/01_sc_qc_integrate.py` | implemented |
-| 2. Marker-based cell-state annotation (CD8 memory-like vs exhausted) | `scripts/02_sc_annotate.py` | implemented |
-| 3. Patient-level association with response (pretreatment) | `scripts/03_association.py` | implemented |
+| 0. Download public data | `scripts/00_download.py` | done (files placed manually; see note) |
+| 1. QC, log-variance HVGs, PCA, Harmony, UMAP, Leiden | `scripts/01_sc_qc_integrate.py` | done |
+| 2. Gated cell-state annotation (CD3 → T; FOXP3 → Treg; CD8A vs CD4; CD8 memory-like vs exhausted) | `scripts/02_sc_annotate.py` | done |
+| 3. Patient-level association with response (pretreatment) | `scripts/03_association.py` | done |
 | 4. Signature: L1 logistic regression, nested leave-one-patient-out CV | `04_signature.py` | planned |
 | 5. Gide FASTQ → FastQC → Salmon → tximport | `05_bulk_quant.smk` | planned |
 | 6. Harmonize the four bulk cohorts | `06_bulk_harmonize.py` | planned |
 | 7. Score bulk cohorts; AUROC/AUPRC + bootstrap CIs, DeLong vs baselines | `07_score_evaluate.R` | planned |
 
-"Implemented" steps pass the synthetic end-to-end test; their results on the real data are in `docs/CHECKIN.md`, which is regenerated from the current outputs by `scripts/checkin_summary.py`.
+Steps 0-3 have run on the real GEO data; results are in `results/` and summarised in `docs/CHECKIN.md`, which is regenerated from the current outputs by `scripts/checkin_summary.py`.
+
+**Headline so far (exploratory, 19 pretreatment biopsies):** responders' CD8 T cells are mostly
+memory-like (median 77% vs 38% in non-responders, BH q = 0.025), and exhausted CD8 T cells are
+enriched in non-responders (q = 0.025), reproducing the direction reported by Sade-Feldman et al. (2018).
+
+> **Note on downloads.** If `00_download.py` cannot reach GEO (e.g. a restricted network), download the
+> files in a browser and place them in `data/raw/<cohort>/` unchanged; every later step works the same.
 
 ## Quick start
 

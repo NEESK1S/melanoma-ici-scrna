@@ -32,7 +32,10 @@ def main() -> int:
     figs, tabs, proc = cfg["paths"]["figures"], cfg["paths"]["tables"], cfg["paths"]["processed"]
     adata = sc.read_h5ad(proc / "sc_annotated.h5ad")
 
-    pre = adata[(adata.obs["timepoint"] == "pre") & adata.obs["response"].isin(["R", "NR"])].copy()
+    keep = (adata.obs["timepoint"] == "pre") & adata.obs["response"].isin(["R", "NR"])
+    if "sort" in adata.obs:  # enriched sorts would bias proportions
+        keep &= adata.obs["sort"] == "CD45+"
+    pre = adata[keep].copy()
     samples = pre.obs.groupby("sample", observed=True).agg(patient=("patient", "first"),
                                                            response=("response", "first"))
     log.info("pretreatment biopsies: %d (R=%d, NR=%d) from %d patients", len(samples),

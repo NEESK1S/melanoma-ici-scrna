@@ -45,7 +45,7 @@ def _looks_numeric(tokens: list[str], frac: float = 0.9) -> bool:
     return ok / len(vals) >= frac
 
 
-def read_expression(path: Path, chunk_genes: int = 2000) -> tuple[sp.csr_matrix, list[str], list[str], list[str] | None]:
+def read_expression(path: Path, chunk_genes: int = 2000, min_cells: int = 0) -> tuple[sp.csr_matrix, list[str], list[str], list[str] | None]:
     """Return (cells x genes CSR float32, cell_ids, gene_names, per-cell sample labels or None)."""
     with _open_text(path) as fh:
         first = fh.readline().rstrip("\r\n").split("\t")
@@ -70,11 +70,13 @@ def read_expression(path: Path, chunk_genes: int = 2000) -> tuple[sp.csr_matrix,
         vals = chunk.iloc[:, :n].apply(pd.to_numeric, errors="coerce").to_numpy(dtype=np.float32)
         if np.isnan(vals).any():
             vals = np.nan_to_num(vals, nan=0.0)
-        blocks.append(sp.csr_matrix(vals))
-        genes.extend(chunk.index.astype(str).tolist())
+        keep = (vals > 0).sum(axis=1) >= min_cells  # drop near-silent genes early to save memory
+        blocks.append(sp.csr_matrix(vals[keep]))
+        genes.extend(chunk.index.astype(str)[keep].tolist())
         if i % 10 == 0:
             log.info("read %d genes", len(genes))
     genes_x_cells = sp.vstack(blocks).tocsr()
+    log.info("kept genes detected in >= %d cells", min_cells)
     log.info("expression matrix: %d genes x %d cells, %.1f%% non-zero",
              genes_x_cells.shape[0], n, 100 * genes_x_cells.nnz / np.prod(genes_x_cells.shape))
     return genes_x_cells.T.tocsr(), cells, genes, sample_line
@@ -85,10 +87,12 @@ def read_patient_table(path: Path) -> pd.DataFrame:
     with _open_text(path) as fh:
         lines = fh.read().splitlines()
 
+    # The real header has a cell exactly 'title' plus a 'characteristics: response' cell.
+    # (The GEO series block above it also has a 'title' row mentioning 'response'.)
     header_idx = None
     for i, line in enumerate(lines):
-        low = line.lower()
-        if "title" in low and "response" in low:
+        toks = [t.strip().strip('"').lower() for t in line.split("\t")]
+        if "title" in toks and any("response" in t and "characteristic" in t for t in toks):
             header_idx = i
             break
     if header_idx is None:
@@ -118,6 +122,8 @@ def read_patient_table(path: Path) -> pd.DataFrame:
         "therapy": df[c_ther].str.strip() if c_ther else "unknown",
     }).dropna(subset=["cell", "sample"])
     out = out[out["cell"] != ""]
+    # keep only real biopsy rows (Pre_P1, Post_P1_2, ...); later GEO sections add stray rows
+    out = out[out["sample"].str.match(r"^(Pre|Post)_P\d+", case=False)]
 
     out["timepoint"] = np.where(out["sample"].str.lower().str.startswith("pre"), "pre",
                         np.where(out["sample"].str.lower().str.startswith("post"), "post", "unknown"))

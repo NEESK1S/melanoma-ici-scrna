@@ -67,6 +67,12 @@ markers:
   Plasma: [MZB1, JCHAIN, IGHG1]
   Myeloid: [CD14, CD68, LYZ, C1QA, CSF1R]
   DC: [CLEC9A, FCER1A, CD1C, LILRA4]
+# Gating applied per cluster on mean log-expression, before marker scores:
+# NK cytotoxic genes (NKG7, GNLY) are also high in CD8 T cells, so CD3 decides T vs non-T.
+gates:
+  t_cell: {genes: [CD3E, CD3D, CD3G], min_mean: 5.0}   # T lineage if cluster mean >= 5
+  treg: {genes: [FOXP3], min_mean: 1.0}
+  cd8_vs_cd4: {cd8: CD8A, cd4: CD4, min_mean: 1.5}       # both below -> T_other
 cd8_states:
   CD8_memory_like: [TCF7, IL7R, SELL, CCR7]
   CD8_exhausted: [HAVCR2, ENTPD1, LAG3, PDCD1, TOX]

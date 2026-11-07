@@ -14,7 +14,10 @@ import anndata as ad
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import re
+
 import numpy as np
+import pandas as pd
 import scanpy as sc
 
 from common import get_logger, load_config, set_seed
@@ -37,7 +40,7 @@ def main() -> int:
     raw = cfg["paths"]["raw"] / "sade_feldman"
     figs, tabs = cfg["paths"]["figures"], cfg["paths"]["tables"]
 
-    X, cells, genes, sample_line = read_expression(find_one(raw, "*TPM*"))
+    X, cells, genes, sample_line = read_expression(find_one(raw, "*TPM*"), min_cells=q["min_cells_per_gene"])
     meta = read_patient_table(find_one(raw, "*patient_ID*"))
 
     adata = ad.AnnData(X=X)
@@ -52,10 +55,18 @@ def main() -> int:
         raise ValueError("fewer than 95% of cells matched the patient table - check the file versions")
     adata = adata[shared].copy()
     adata.obs = adata.obs.join(meta)
-    if sample_line is not None:  # cross-check the two sources of biopsy labels
+    # The expression file marks extra sorts (e.g. Post_P4_T_enriched); the patient file does not.
+    # Enriched sorts distort cell-type proportions, so record the sort for every cell.
+    adata.obs["sort"] = "CD45+"
+    if sample_line is not None:
         lab = dict(zip(cells, sample_line))
-        agree = np.mean([lab[c] == s for c, s in zip(adata.obs_names, adata.obs["sample"])])
-        log.info("biopsy labels agree between expression and patient files for %.1f%% of cells", 100 * agree)
+        expr_lab = pd.Series([lab[c] for c in adata.obs_names], index=adata.obs_names)
+        enriched = expr_lab.str.extract(r"_(T|myeloid)_enriched$", flags=re.IGNORECASE)[0]
+        adata.obs.loc[enriched.notna(), "sort"] = enriched[enriched.notna()] + "_enriched"
+        base = expr_lab.str.replace(r"_(T|myeloid)_enriched$", "", regex=True, flags=re.IGNORECASE)
+        agree = (base == adata.obs["sample"]).mean()
+        log.info("biopsy labels agree between files for %.1f%% of cells (after removing sort suffix)", 100 * agree)
+        log.info("sort fractions:\n%s", pd.crosstab(adata.obs["sort"], adata.obs["timepoint"]).to_string())
 
     # ---- scale check: GEO values may already be log-transformed ------------
     vmax = float(adata.X.max())

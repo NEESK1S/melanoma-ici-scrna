@@ -89,15 +89,29 @@ def main() -> int:
           f"Generated {date.today().isoformat()} by `scripts/checkin_summary.py`. Re-run it after any step to refresh.", "",
           "## Progress", "", "| Step | Status |", "| --- | --- |"]
     md += [f"| {s} | {'done' if ok else 'to do'} |" for s, ok in steps]
-    md += ["", "## Data summary", "", summary.fillna("").to_markdown(index=False), ""]
+    t = summary.convert_dtypes().astype("string").set_index("cohort").T.fillna("")
+    t = t.loc[[r for r in t.index if (t.loc[r] != "").any()]]
+    md += ["", "## Data summary", "", t.to_markdown(), ""]
+    md += ["### Data notes", "",
+           "- GEO values are already log-scaled (max ~19), so no further log transform is applied.",
+           "- 1,000 post-treatment cells come from extra sorts enriched for T or myeloid cells; they would bias "
+           "composition, so proportion tests use CD45+ sorts only. All pretreatment cells are CD45+.",
+           "- The GEO patient table contains stray rows from later sections; only rows named Pre_P*/Post_P* are kept "
+           "(48 biopsies, 32 patients, as published).",
+           "- Clusters are labelled by gates (CD3 -> T; FOXP3 -> Treg; CD8A vs CD4), then marker scores; a cluster "
+           "with equal CD8A and CD4 is split cell by cell (`results/tables/cluster_annotation.tsv`).", ""]
     if top:
         md += ["## First result: pretreatment cell states vs response (patient-level, BH-FDR)", "", top, "",
-               "Exploratory: n = 19 biopsies; q-values are what we act on, not raw p-values.", ""]
+               "Exploratory: n = 19 biopsies (9 R / 10 NR), Mann-Whitney per state, BH-FDR across states. "
+               "The memory-like share of CD8 T cells and the exhausted-CD8 fraction reproduce the direction reported by "
+               "Sade-Feldman et al. (2018), which checks that the pipeline behaves as expected. These states overlap "
+               "and are not independent tests.", ""]
     md += ["## Figures", ""] + [f"- `results/figures/{f}`" for f in figs_done] + [""]
     md += ["## Blockers and decisions for the TAs", "",
            "1. Gide raw FASTQ (~tens of GB): process on PSC / course compute, or use the processed Zenodo matrix?",
            "2. Response labels differ across cohorts (RECIST vs clinical benefit): OK to report each cohort separately rather than pooled?",
-           "3. Annotation is cluster-level from canonical markers; is a sub-clustering of CD8 T cells expected, or is this sufficient?",
+           "3. Memory-like vs exhausted CD8 is assigned per cluster from marker scores. Is that sufficient, or should we sub-cluster CD8 T cells?",
+           "4. Step 3 overlaps with the published finding by design (same cohort). Is reproducing it plus external validation enough novelty, or should we add a second axis (e.g. B-cell / myeloid states)?",
            "", "## Next two weeks", "",
            "- Step 4: L1 logistic regression on pretreatment pseudobulk with nested leave-one-patient-out CV; freeze signature.",
            "- Steps 5-6: download and harmonize Hugo, Riaz, Gide, Liu into one gene x patient table.",
