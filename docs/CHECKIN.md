@@ -10,6 +10,7 @@ Generated 2026-11-07 by `scripts/checkin_summary.py`. Re-run it after any step t
 | 1. QC + Harmony integration | done |
 | 2. Cell-state annotation | done |
 | 3. Patient-level association | done |
+| 3b. Pre-specified predictor AUROCs (discovery only) | done |
 | 4. Signature derivation (L1 + nested LOOCV) | to do |
 | 5. Gide FASTQ -> Salmon | to do |
 | 6. Harmonize bulk cohorts | to do |
@@ -54,6 +55,18 @@ Generated 2026-11-07 by `scripts/checkin_summary.py`. Re-run it after any step t
 
 Exploratory: n = 19 biopsies (9 R / 10 NR), Mann-Whitney per state, BH-FDR across states. The memory-like share of CD8 T cells and the exhausted-CD8 fraction reproduce the direction reported by Sade-Feldman et al. (2018), which checks that the pipeline behaves as expected. These states overlap and are not independent tests.
 
+## Pre-specified predictors on the discovery set (no model fitted)
+
+| predictor                               | AUROC [95% CI]   |
+|:----------------------------------------|:-----------------|
+| Memory-like share of CD8 (Sade-Feldman) | 0.92 [0.77-1.00] |
+| Exhausted CD8 fraction (lower = R)      | 0.88 [0.68-1.00] |
+| Ayers T-cell-inflamed score             | 0.13 [0.00-0.33] |
+| CD8A expression                         | 0.31 [0.09-0.58] |
+| TCF7 expression                         | 0.94 [0.81-1.00] |
+
+Optimistic by design: these are the same 19 biopsies where the differences were found, so this is not validation. The Ayers score inverts here because it was built for bulk tumour tissue (it measures immune infiltration); in CD45+-sorted cells every cell is immune, so it tracks activated/exhausted T-cell genes instead. The fair comparison against Ayers is in the bulk cohorts (step 7). 95% CIs from 2,000 stratified bootstrap resamples of biopsies.
+
 ## Figures
 
 - `results/figures/fig1a_qc.png`
@@ -61,13 +74,15 @@ Exploratory: n = 19 biopsies (9 R / 10 NR), Mann-Whitney per state, BH-FDR acros
 - `results/figures/fig1c_umap_cell_states.png`
 - `results/figures/fig1d_marker_dotplot.png`
 - `results/figures/fig2_state_proportions_by_response.png`
+- `results/figures/fig3_prelim_roc.png`
 
 ## Blockers and decisions for the TAs
 
 1. Gide raw FASTQ (~tens of GB): process on PSC / course compute, or use the processed Zenodo matrix?
 2. Response labels differ across cohorts (RECIST vs clinical benefit): OK to report each cohort separately rather than pooled?
 3. Memory-like vs exhausted CD8 is assigned per cluster from marker scores. Is that sufficient, or should we sub-cluster CD8 T cells?
-4. Step 3 overlaps with the published finding by design (same cohort). Is reproducing it plus external validation enough novelty, or should we add a second axis (e.g. B-cell / myeloid states)?
+4. The Ayers baseline inverts on CD45+ pseudobulk (AUROC 0.13). Plan: compare against Ayers only in bulk tumour cohorts. Agree?
+5. Step 3 overlaps with the published finding by design (same cohort). Is reproducing it plus external validation enough novelty, or should we add a second axis (e.g. B-cell / myeloid states)?
 
 ## Next two weeks
 

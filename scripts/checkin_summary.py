@@ -80,6 +80,7 @@ def main() -> int:
         ("1. QC + Harmony integration", (tabs / "qc_per_sample.tsv").exists()),
         ("2. Cell-state annotation", (tabs / "cluster_annotation.tsv").exists()),
         ("3. Patient-level association", assoc.exists()),
+        ("3b. Pre-specified predictor AUROCs (discovery only)", (tabs / "prelim_auroc_pre.tsv").exists()),
         ("4. Signature derivation (L1 + nested LOOCV)", False),
         ("5. Gide FASTQ -> Salmon", False),
         ("6. Harmonize bulk cohorts", False),
@@ -106,12 +107,24 @@ def main() -> int:
                "The memory-like share of CD8 T cells and the exhausted-CD8 fraction reproduce the direction reported by "
                "Sade-Feldman et al. (2018), which checks that the pipeline behaves as expected. These states overlap "
                "and are not independent tests.", ""]
+    auc = tabs / "prelim_auroc_pre.tsv"
+    if auc.exists():
+        t2 = pd.read_csv(auc, sep="\t")
+        t2["AUROC [95% CI]"] = t2.apply(lambda r: f"{r.AUROC:.2f} [{r.CI_low:.2f}-{r.CI_high:.2f}]", axis=1)
+        md += ["## Pre-specified predictors on the discovery set (no model fitted)", "",
+               t2[["predictor", "AUROC [95% CI]"]].to_markdown(index=False), "",
+               "Optimistic by design: these are the same 19 biopsies where the differences were found, so this is "
+               "not validation. The Ayers score inverts here because it was built for bulk tumour tissue (it measures "
+               "immune infiltration); in CD45+-sorted cells every cell is immune, so it tracks activated/exhausted "
+               "T-cell genes instead. The fair comparison against Ayers is in the bulk cohorts (step 7). "
+               "95% CIs from 2,000 stratified bootstrap resamples of biopsies.", ""]
     md += ["## Figures", ""] + [f"- `results/figures/{f}`" for f in figs_done] + [""]
     md += ["## Blockers and decisions for the TAs", "",
            "1. Gide raw FASTQ (~tens of GB): process on PSC / course compute, or use the processed Zenodo matrix?",
            "2. Response labels differ across cohorts (RECIST vs clinical benefit): OK to report each cohort separately rather than pooled?",
            "3. Memory-like vs exhausted CD8 is assigned per cluster from marker scores. Is that sufficient, or should we sub-cluster CD8 T cells?",
-           "4. Step 3 overlaps with the published finding by design (same cohort). Is reproducing it plus external validation enough novelty, or should we add a second axis (e.g. B-cell / myeloid states)?",
+           "4. The Ayers baseline inverts on CD45+ pseudobulk (AUROC 0.13). Plan: compare against Ayers only in bulk tumour cohorts. Agree?",
+           "5. Step 3 overlaps with the published finding by design (same cohort). Is reproducing it plus external validation enough novelty, or should we add a second axis (e.g. B-cell / myeloid states)?",
            "", "## Next two weeks", "",
            "- Step 4: L1 logistic regression on pretreatment pseudobulk with nested leave-one-patient-out CV; freeze signature.",
            "- Steps 5-6: download and harmonize Hugo, Riaz, Gide, Liu into one gene x patient table.",

@@ -28,7 +28,12 @@ rule association:
     output: f"{TAB}/state_association_pre.tsv", f"{PROC}/pseudobulk_pre.tsv.gz"
     shell: "python scripts/03_association.py"
 
+rule prespecified_auroc:
+    input: f"{TAB}/state_association_pre.tsv", f"{PROC}/pseudobulk_pre.tsv.gz"
+    output: f"{TAB}/prelim_auroc_pre.tsv"
+    shell: "python scripts/03b_prespecified_auroc.py"
+
 rule checkin:
-    input: f"{TAB}/state_association_pre.tsv"
+    input: f"{TAB}/prelim_auroc_pre.tsv"
     output: "docs/CHECKIN.md", f"{TAB}/data_summary.tsv"
     shell: "python scripts/checkin_summary.py"

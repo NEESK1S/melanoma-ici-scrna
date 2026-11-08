@@ -18,6 +18,7 @@ RNA-seq cohorts (Hugo, Riaz, Gide, Liu) against the Ayers profile, CD8A and TCF7
 | 1. QC, log-variance HVGs, PCA, Harmony, UMAP, Leiden | `scripts/01_sc_qc_integrate.py` | done |
 | 2. Gated cell-state annotation (CD3 → T; FOXP3 → Treg; CD8A vs CD4; CD8 memory-like vs exhausted) | `scripts/02_sc_annotate.py` | done |
 | 3. Patient-level association with response (pretreatment) | `scripts/03_association.py` | done |
+| 3b. Pre-specified predictor AUROCs on the discovery set (no fitting) | `scripts/03b_prespecified_auroc.py` | done |
 | 4. Signature: L1 logistic regression, nested leave-one-patient-out CV | `04_signature.py` | planned |
 | 5. Gide FASTQ → FastQC → Salmon → tximport | `05_bulk_quant.smk` | planned |
 | 6. Harmonize the four bulk cohorts | `06_bulk_harmonize.py` | planned |
