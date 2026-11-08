@@ -78,7 +78,7 @@ def main() -> int:
     log.info("pre-specified predictors, 19 pretreatment biopsies (%d R / %d NR):\n%s",
              y.sum(), (1 - y).sum(), res.round(3).to_string(index=False))
 
-    fig, ax = plt.subplots(figsize=(5.2, 5))
+    fig, ax = plt.subplots(figsize=(5.2, 5.5))
     for k, s in scores.items():
         fpr, tpr, _ = roc_curve(y, s)
         r = res.set_index("predictor").loc[k]
@@ -89,10 +89,10 @@ def main() -> int:
     ax.set_ylabel("True positive rate")
     ax.set_title("Pre-specified predictors, discovery set only\n(19 pretreatment biopsies; optimistic, not validation)",
                  fontsize=10)
-    ax.text(0.98, 0.42, "Ayers is a bulk-tumour score; on CD45+-sorted\ncells it tracks T-cell activation and inverts.",
-            transform=ax.transAxes, ha="right", fontsize=6.5, color="dimgray")
+    fig.text(0.5, 0.01, "Ayers is a bulk-tumour score; on CD45+-sorted cells it tracks T-cell activation and inverts.\n"
+             "Its fair comparison is in the bulk validation cohorts.", ha="center", fontsize=7, color="dimgray")
     ax.legend(fontsize=7, loc="lower right")
-    fig.tight_layout()
+    fig.tight_layout(rect=(0, 0.05, 1, 1))
     fig.savefig(figs / "fig3_prelim_roc.png", dpi=200)
     plt.close(fig)
     return 0
