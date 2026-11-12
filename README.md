@@ -14,6 +14,19 @@ RNA-seq cohorts (Hugo, Riaz, Gide, Liu) against the Ayers profile, CD8A and TCF7
 
 Steps 0–3 have run on the real data. Next: the gene signature (step 4) and validation on bulk cohorts (steps 5–7).
 
+### Why this project
+
+- **Clinical need.** Checkpoint inhibitors are first-line therapy for advanced melanoma, but roughly half of
+  patients don't respond, and current biomarkers (PD-L1, tumour mutational burden) predict response only modestly.
+  Non-responders spend months on costly, toxic treatment before switching.
+- **Why single-cell.** Bulk RNA-seq averages all cells together; single-cell data shows *which* immune cell
+  states differ between responders and non-responders.
+- **Why compress to a bulk signature.** Hospitals don't run single-cell assays routinely, but bulk RNA-seq of a
+  biopsy is feasible, so the end product is a short gene panel a clinic could actually measure before treatment.
+- **Course fit.** Precision medicine in the course's sense (patients who differ in treatment response), using
+  the biomarker-discovery and predictive-modelling modules, with external validation as the test.
+- **Feasible.** All data is public with no access application, so nothing blocks us before December.
+
 ### 1. Data
 
 | Cohort | Role | What it is | Status |
