@@ -10,6 +10,44 @@ We discover response-associated immune states in scRNA-seq (Sade-Feldman 2018, G
 compress them into a frozen 5–20-gene signature, and test it once on four independent bulk
 RNA-seq cohorts (Hugo, Riaz, Gide, Liu) against the Ayers profile, CD8A and TCF7.
 
+## Mid-project check-in (Nov 2026)
+
+**Status:** steps 0–3 run on the real data; next is the gene signature (step 4) and validation on bulk cohorts (steps 5–7).
+
+**Data:** 16,291 immune cells from 48 biopsies of 32 patients (GSE120575). Analysis uses the
+19 pretreatment biopsies: 9 responders, 10 non-responders.
+
+**Main result:** responders start treatment with more memory-like and fewer exhausted CD8 T cells.
+This reproduces Sade-Feldman et al. (2018), which checks that the pipeline works.
+
+| Pretreatment biopsies (one value each) | Responders | Non-responders | q (FDR) |
+|---|---|---|---|
+| Memory-like share of CD8 T cells | 77% | 38% | 0.025 |
+| Exhausted CD8 T cells, % of immune cells | 13% | 30% | 0.025 |
+| B cells, % of immune cells | 9% | 1% | 0.047 |
+
+**Cell types** (all biopsies, labelled from marker genes without using response):
+
+![Immune cell states](results/figures/fig1c_umap_cell_states.png)
+
+**Cell-type fractions, responders vs non-responders** (one dot per pretreatment biopsy):
+
+![State proportions by response](results/figures/fig2_state_proportions_by_response.png)
+
+**First prediction check** (no model fitted; optimistic because it uses the same 19 biopsies):
+
+<img src="results/figures/fig3_prelim_roc.png" width="480" alt="Pre-specified predictor ROC curves">
+
+The Ayers score inverts here (AUROC 0.13) because it was built for bulk tumour tissue; on sorted
+immune cells it tracks T-cell activation instead. We compare against it in the bulk cohorts.
+
+**Questions for the TAs**
+1. Is reproducing the published result plus external validation enough novelty, or should we add a second angle (e.g. B-cell states)?
+2. Is comparing against Ayers only in bulk tumour cohorts acceptable?
+3. Gide raw FASTQ (tens of GB): course/PSC compute, or the processed Zenodo matrix?
+
+Full details: [`docs/CHECKIN.md`](docs/CHECKIN.md) (data summary, data-quality notes, all results).
+
 ## Status
 
 | Step | Script | Status |
@@ -25,10 +63,6 @@ RNA-seq cohorts (Hugo, Riaz, Gide, Liu) against the Ayers profile, CD8A and TCF7
 | 7. Score bulk cohorts; AUROC/AUPRC + bootstrap CIs, DeLong vs baselines | `07_score_evaluate.R` | planned |
 
 Steps 0-3 have run on the real GEO data; results are in `results/` and summarised in `docs/CHECKIN.md`, which is regenerated from the current outputs by `scripts/checkin_summary.py`.
-
-**Headline so far (exploratory, 19 pretreatment biopsies):** responders' CD8 T cells are mostly
-memory-like (median 77% vs 38% in non-responders, BH q = 0.025), and exhausted CD8 T cells are
-enriched in non-responders (q = 0.025), reproducing the direction reported by Sade-Feldman et al. (2018).
 
 > **Note on downloads.** If `00_download.py` cannot reach GEO (e.g. a restricted network), download the
 > files in a browser and place them in `data/raw/<cohort>/` unchanged; every later step works the same.
