@@ -74,6 +74,7 @@ c2 = dict(cfg)
 c2["paths"] = {"raw": "tests/fixture/raw", "processed": "tests/fixture/processed",
                "figures": "tests/fixture/figures", "tables": "tests/fixture/tables"}
 c2["checkin_path"] = "tests/fixture/CHECKIN.md"
+c2["signature"] = dict(cfg["signature"], n_permutations=4, n_bootstrap=20, n_bootstrap_ci=200, n_top_variance=300, min_mean_expr=0.1)
 c2["qc"] = dict(cfg["qc"], min_genes_per_cell=5, min_cells_per_gene=3, n_hvg=300, n_pcs=15)
 yaml.safe_dump(c2, open(OUT / "config.yaml", "w"), sort_keys=False)
 print(f"fixture: {len(cells)} cells x {len(genes)} genes -> {raw}")

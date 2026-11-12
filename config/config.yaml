@@ -77,6 +77,21 @@ cd8_states:
   CD8_memory_like: [TCF7, IL7R, SELL, CCR7]
   CD8_exhausted: [HAVCR2, ENTPD1, LAG3, PDCD1, TOX]
 
+# ---- Step 4: gene signature ------------------------------------------------
+# Every step marked (in fold) is redone inside each cross-validation fold, so the
+# held-out patient never influences which genes are picked.
+signature:
+  restrict_to_bulk_genes: true   # only genes measured in the Hugo bulk file (label-free; ensures transfer)
+  min_mean_expr: 1.0             # (in fold) drop genes barely expressed in the training patients
+  n_top_variance: 2000           # (in fold) keep the most variable genes, label-free
+  C_grid: [0.05, 0.1, 0.2, 0.3, 0.5, 0.75, 1.0, 2.0]   # (in fold) L1 strength; smaller C = fewer genes
+  n_bootstrap: 100               # (in fold) stability-selection resamples
+  stability_threshold: 0.5       # gene kept if chosen in >= 50% of resamples
+  min_genes: 5
+  max_genes: 20
+  n_permutations: 100            # label-shuffle null for the cross-validated AUROC (p resolves to 0.01)
+  n_bootstrap_ci: 2000
+
 # ---- Baselines for steps 6-7 (not used yet) ---------------------------------
 baselines:
   ayers_tcell_inflamed: [CCL5, CD27, CD274, CD276, CD8A, CMKLR1, CXCL9, CXCR6,

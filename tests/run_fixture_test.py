@@ -25,4 +25,10 @@ for variant in ([], ["--no-sample-line"]):
     assert res.loc["memory_like_share_of_CD8", "median_R"] > res.loc["memory_like_share_of_CD8", "median_NR"]
     assert q < 0.05, f"planted signal not recovered (q = {q})"
     print(f"PASS: planted memory-like CD8 signal recovered (q = {q:.3g})")
+    m = pd.read_csv(ROOT / "tests/fixture/tables/loocv_metrics.tsv", sep="\t").set_index("method")
+    auc = m.loc["Signature (rank score)", "AUROC"]
+    assert auc > 0.7, f"signature failed to predict planted signal (held-out AUROC {auc:.2f})"
+    sig = pd.read_csv(ROOT / "tests/fixture/tables/signature_frozen.tsv", sep="\t")
+    assert 5 <= len(sig) <= 20, f"signature size {len(sig)} outside 5-20"
+    print(f"PASS: step 4 held-out AUROC {auc:.2f}; frozen signature has {len(sig)} genes")
 print("\nAll fixture tests passed.")

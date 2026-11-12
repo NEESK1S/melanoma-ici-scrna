@@ -6,7 +6,7 @@ TAB = "results/tables"
 
 rule all:
     input:
-        f"{TAB}/state_association_pre.tsv",
+        f"{TAB}/signature_frozen.tsv",
         "docs/CHECKIN.md",
 
 rule download:
@@ -33,7 +33,12 @@ rule prespecified_auroc:
     output: f"{TAB}/prelim_auroc_pre.tsv"
     shell: "python scripts/03b_prespecified_auroc.py"
 
+rule signature:
+    input: f"{PROC}/pseudobulk_pre.tsv.gz", f"{PROC}/sc_annotated.h5ad", f"{TAB}/state_proportions_pre.tsv"
+    output: f"{TAB}/signature_frozen.tsv", f"{TAB}/loocv_metrics.tsv"
+    shell: "python scripts/04_signature.py"
+
 rule checkin:
-    input: f"{TAB}/prelim_auroc_pre.tsv"
+    input: f"{TAB}/prelim_auroc_pre.tsv", f"{TAB}/signature_frozen.tsv"
     output: "docs/CHECKIN.md", f"{TAB}/data_summary.tsv"
     shell: "python scripts/checkin_summary.py"
