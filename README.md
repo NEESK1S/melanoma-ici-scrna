@@ -12,43 +12,24 @@ RNA-seq cohorts (Hugo, Riaz, Gide, Liu) against the Ayers profile, CD8A and TCF7
 
 ## Mid-project check-in (Nov 2026)
 
-**Status:** steps 0–3 run on the real data; next is the gene signature (step 4) and validation on bulk cohorts (steps 5–7).
+Steps 0–3 have run on the real data. Next: the gene signature (step 4) and validation on bulk cohorts (steps 5–7).
 
-**Data:** 16,291 immune cells from 48 biopsies of 32 patients (GSE120575). Analysis uses the
-19 pretreatment biopsies: 9 responders, 10 non-responders.
+### 1. Data
 
-**Main result:** responders start treatment with more memory-like and fewer exhausted CD8 T cells.
-This reproduces Sade-Feldman et al. (2018), which checks that the pipeline works.
-
-| Pretreatment biopsies (one value each) | Responders | Non-responders | q (FDR) |
+| Cohort | Role | What it is | Status |
 |---|---|---|---|
-| Memory-like share of CD8 T cells | 77% | 38% | 0.025 |
-| Exhausted CD8 T cells, % of immune cells | 13% | 30% | 0.025 |
-| B cells, % of immune cells | 9% | 1% | 0.047 |
+| Sade-Feldman 2018 ([GSE120575](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE120575)) | Discovery | scRNA-seq: 16,291 immune cells, 48 biopsies, 32 patients | Processed |
+| Hugo 2016 ([GSE78220](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE78220)) | Validation | Bulk RNA-seq: 28 tumours | Downloaded |
+| Riaz 2017, Gide 2019, Liu 2019 | Validation | Bulk RNA-seq | To download |
 
-**Cell types** (all biopsies, labelled from marker genes without using response):
+The analysis uses the **19 pretreatment biopsies: 9 responders, 10 non-responders.**
+Data-quality fixes (stray metadata rows, enriched-sort cells, CD8 T cells mislabelled as NK) are in
+[`docs/CHECKIN.md`](docs/CHECKIN.md).
 
-![Immune cell states](results/figures/fig1c_umap_cell_states.png)
+### 2. Code
 
-**Cell-type fractions, responders vs non-responders** (one dot per pretreatment biopsy):
-
-![State proportions by response](results/figures/fig2_state_proportions_by_response.png)
-
-**First prediction check** (no model fitted; optimistic because it uses the same 19 biopsies):
-
-<img src="results/figures/fig3_prelim_roc.png" width="480" alt="Pre-specified predictor ROC curves">
-
-The Ayers score inverts here (AUROC 0.13) because it was built for bulk tumour tissue; on sorted
-immune cells it tracks T-cell activation instead. We compare against it in the bulk cohorts.
-
-**Questions for the TAs**
-1. Is reproducing the published result plus external validation enough novelty, or should we add a second angle (e.g. B-cell states)?
-2. Is comparing against Ayers only in bulk tumour cohorts acceptable?
-3. Gide raw FASTQ (tens of GB): course/PSC compute, or the processed Zenodo matrix?
-
-Full details: [`docs/CHECKIN.md`](docs/CHECKIN.md) (data summary, data-quality notes, all results).
-
-## Status
+The pipeline runs in one command (`python scripts/run_all.py`); each step is a separate script, and
+`tests/run_fixture_test.py` checks the code finds a signal planted in fake data.
 
 | Step | Script | Status |
 |---|---|---|
@@ -62,7 +43,44 @@ Full details: [`docs/CHECKIN.md`](docs/CHECKIN.md) (data summary, data-quality n
 | 6. Harmonize the four bulk cohorts | `06_bulk_harmonize.py` | planned |
 | 7. Score bulk cohorts; AUROC/AUPRC + bootstrap CIs, DeLong vs baselines | `07_score_evaluate.R` | planned |
 
-Steps 0-3 have run on the real GEO data; results are in `results/` and summarised in `docs/CHECKIN.md`, which is regenerated from the current outputs by `scripts/checkin_summary.py`.
+### 3. Results
+
+**Main result:** responders start treatment with more memory-like and fewer exhausted CD8 T cells.
+This reproduces Sade-Feldman et al. (2018), which checks that the pipeline works.
+
+| Pretreatment biopsies (one value each) | Responders | Non-responders | q (FDR) |
+|---|---|---|---|
+| Memory-like share of CD8 T cells | 77% | 38% | 0.025 |
+| Exhausted CD8 T cells, % of immune cells | 13% | 30% | 0.025 |
+| B cells, % of immune cells | 9% | 1% | 0.047 |
+
+**a. Cell types** (all biopsies, labelled from marker genes without using response):
+
+![Immune cell states](results/figures/fig1c_umap_cell_states.png)
+
+**b. Cell-type fractions, responders vs non-responders** (one dot per pretreatment biopsy):
+
+![State proportions by response](results/figures/fig2_state_proportions_by_response.png)
+
+**c. First prediction check** (no model fitted; optimistic because it uses the same 19 biopsies):
+
+<img src="results/figures/fig3_prelim_roc.png" width="480" alt="Pre-specified predictor ROC curves">
+
+The Ayers score inverts here (AUROC 0.13) because it was built for bulk tumour tissue; on sorted
+immune cells it tracks T-cell activation instead. We compare against it in the bulk cohorts.
+
+### 4. Next steps
+
+1. Fit a 5–20-gene signature with nested leave-one-patient-out cross-validation, then freeze it.
+2. Download and combine the bulk cohorts (Riaz, Gide, Liu; Hugo is ready).
+3. Score the frozen signature once on each cohort; AUROC/AUPRC with bootstrap CIs vs Ayers, CD8A and TCF7.
+4. Freeze results by Nov 23.
+
+### 5. Questions for the TAs
+
+1. Is reproducing the published result plus external validation enough novelty, or should we add a second angle (e.g. B-cell states)?
+2. Is comparing against Ayers only in bulk tumour cohorts acceptable?
+3. Gide raw FASTQ (tens of GB): course/PSC compute, or the processed Zenodo matrix?
 
 > **Note on downloads.** If `00_download.py` cannot reach GEO (e.g. a restricted network), download the
 > files in a browser and place them in `data/raw/<cohort>/` unchanged; every later step works the same.
