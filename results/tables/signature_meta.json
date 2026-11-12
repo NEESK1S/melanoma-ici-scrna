@@ -1,0 +1,40 @@
+{
+  "frozen_on": "2026-11-12",
+  "code_commit_at_freeze": "c5eea0b",
+  "C": 2.0,
+  "inner_C_scores": {
+    "0.05": 0.5,
+    "0.1": 0.5,
+    "0.2": 0.7777777777777777,
+    "0.3": 0.7444444444444445,
+    "0.5": 0.8444444444444446,
+    "0.75": 0.8555555555555556,
+    "1.0": 0.8777777777777778,
+    "2.0": 0.8888888888888888
+  },
+  "n_patients": 19,
+  "n_candidate_genes": 19581,
+  "params": {
+    "restrict_to_bulk_genes": true,
+    "min_mean_expr": 1.0,
+    "n_top_variance": 2000,
+    "C_grid": [
+      0.05,
+      0.1,
+      0.2,
+      0.3,
+      0.5,
+      0.75,
+      1.0,
+      2.0
+    ],
+    "n_bootstrap": 100,
+    "stability_threshold": 0.5,
+    "min_genes": 5,
+    "max_genes": 20,
+    "n_permutations": 100,
+    "n_bootstrap_ci": 2000
+  },
+  "score_rule": "mean within-sample percentile rank of up_in_R genes minus down_in_R genes",
+  "note": "Do not refit after external scoring starts."
+}

@@ -75,6 +75,9 @@ def main() -> int:
         bulk_genes = set(pd.read_excel(hugo[0], usecols=[0]).iloc[:, 0].astype(str))
         X = pb[[g for g in pb.columns if g in bulk_genes]]
         log.info("restricted to genes measured in bulk (Hugo): %d of %d", X.shape[1], pb.shape[1])
+    elif p["restrict_to_bulk_genes"]:
+        log.warning("restrict_to_bulk_genes is on but no Hugo file was found in %s - using ALL genes; "
+                    "the signature may contain genes that bulk cohorts lack", raw / "hugo")
     log.info("patients: %d (R=%d, NR=%d); candidate genes: %d", len(y), y.sum(), (1 - y).sum(), X.shape[1])
 
     # ---- 1. nested leave-one-patient-out --------------------------------------------
@@ -153,6 +156,8 @@ def main() -> int:
     meta = {"frozen_on": date.today().isoformat(), "code_commit_at_freeze": commit, "C": final["C"],
             "inner_C_scores": final["C_scores"], "n_patients": int(len(y)), "n_candidate_genes": int(X.shape[1]),
             "params": p, "score_rule": "mean within-sample percentile rank of up_in_R genes minus down_in_R genes",
+            "primary_endpoint": "AUROC of the rank score (the form applied to bulk cohorts); "
+                                "model probability is secondary and does not transfer",
             "note": "Do not refit after external scoring starts."}
     (tabs / "signature_meta.json").write_text(json.dumps(meta, indent=2, default=float))
 

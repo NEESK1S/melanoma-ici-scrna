@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-STEPS = ["00_download.py", "01_sc_qc_integrate.py", "02_sc_annotate.py", "03_association.py", "03b_prespecified_auroc.py", "04_signature.py", "checkin_summary.py"]
+STEPS = ["00_download.py", "01_sc_qc_integrate.py", "02_sc_annotate.py", "03_association.py", "03b_prespecified_auroc.py", "04_signature.py", "04b_sensitivity_C.py", "checkin_summary.py"]
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--from", dest="start", type=int, default=0, help="first step number to run (index into the step list; 0 = download)")

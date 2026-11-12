@@ -1,0 +1,6 @@
+gene	direction	selection_freq	mean_coef	n_folds	top_cell_state	second_cell_state
+LTB	up_in_R	0.530	0.251	19	Treg	T_mixed
+FAM102A	up_in_R	0.430	0.208	10	T_other	T_mixed
+GZMH	down_in_R	0.390	-0.170	1	NK	CD8_exhausted
+TNRC6B	up_in_R	0.380	0.202	14	T_mixed	B
+CCR7	up_in_R	0.370	0.124	6	B	T_mixed

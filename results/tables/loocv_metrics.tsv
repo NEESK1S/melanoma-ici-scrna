@@ -1,0 +1,6 @@
+method	AUROC	CI_low	CI_high	AUPRC	diff_vs_Ayers	diff_vs_Ayers_CI	diff_vs_TCF7_CI	permutation_p	Brier
+Signature (rank score)	0.800	0.556	0.978	0.761	0.722	[0.39, 0.96]	[-0.37, 0.00]	0.079	
+Signature (model probability)	0.811	0.578	0.989	0.824	0.733	[0.39, 0.97]	[-0.36, 0.00]	0.050	0.184
+Ayers T-cell-inflamed	0.078	0.000	0.256	0.326			[-1.00, -0.63]		
+CD8A	0.356	0.111	0.633	0.406	0.278	[0.01, 0.56]	[-0.88, -0.28]		
+TCF7	0.956	0.833	1.000	0.947	0.878	[0.63, 1.00]			

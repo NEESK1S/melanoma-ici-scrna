@@ -51,7 +51,8 @@ The pipeline runs in one command (`python scripts/run_all.py`); each step is a s
 | 2. Gated cell-state annotation (CD3 → T; FOXP3 → Treg; CD8A vs CD4; CD8 memory-like vs exhausted) | `scripts/02_sc_annotate.py` | done |
 | 3. Patient-level association with response (pretreatment) | `scripts/03_association.py` | done |
 | 3b. Pre-specified predictor AUROCs on the discovery set (no fitting) | `scripts/03b_prespecified_auroc.py` | done |
-| 4. Signature: L1 logistic regression, nested leave-one-patient-out CV | `04_signature.py` | planned |
+| 4. Signature: L1 logistic regression, nested leave-one-patient-out CV, permutation test | `scripts/04_signature.py` | done |
+| 4b. Sensitivity: wider C grid | `scripts/04b_sensitivity_C.py` | done |
 | 5. Gide FASTQ → FastQC → Salmon → tximport | `05_bulk_quant.smk` | planned |
 | 6. Harmonize the four bulk cohorts | `06_bulk_harmonize.py` | planned |
 | 7. Score bulk cohorts; AUROC/AUPRC + bootstrap CIs, DeLong vs baselines | `07_score_evaluate.R` | planned |
@@ -82,9 +83,17 @@ This reproduces Sade-Feldman et al. (2018), which checks that the pipeline works
 The Ayers score inverts here (AUROC 0.13) because it was built for bulk tumour tissue; on sorted
 immune cells it tracks T-cell activation instead. We compare against it in the bulk cohorts.
 
+**d. Step 4 – gene signature (frozen Nov 12).** L1 logistic regression, nested leave-one-patient-out
+cross-validation, 100-shuffle permutation test. Held-out AUROC of the rank score (primary, the form
+used on bulk data): **0.80 [0.56–0.98], permutation p = 0.079**; 0.84 with a wider C grid.
+Frozen genes: LTB, FAM102A, TNRC6B, CCR7 (up in responders), GZMH (down). Only LTB passes the
+stability threshold. Full write-up: [`docs/STEP4_RESULTS.md`](docs/STEP4_RESULTS.md).
+
+<img src="results/figures/fig4_loocv_evaluation.png" alt="Step 4 cross-validated evaluation">
+
 ### 4. Next steps
 
-1. Fit a 5–20-gene signature with nested leave-one-patient-out cross-validation, then freeze it.
+1. ~~Fit and freeze a 5–20-gene signature~~ (done, see d.)
 2. Download and combine the bulk cohorts (Riaz, Gide, Liu; Hugo is ready).
 3. Score the frozen signature once on each cohort; AUROC/AUPRC with bootstrap CIs vs Ayers, CD8A and TCF7.
 4. Freeze results by Nov 23.

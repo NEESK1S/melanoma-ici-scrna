@@ -31,6 +31,10 @@ markers = sorted({g for v in types.values() for g in v} |
 genes = markers + [f"GENE{i}" for i in range(600)]
 gidx = {g: i for i, g in enumerate(genes)}
 
+# background genes span a realistic range of expression, so marker ranks are not saturated
+is_bg = np.arange(len(genes)) >= len(markers) + 300          # last 300 genes are steady background
+base_level = np.where(is_bg, rng.uniform(0, 6, len(genes)), 0.0).astype(np.float32)
+
 samples = [("Pre_P%d" % i, "Responder" if i <= 9 else "Non-responder") for i in range(1, 20)]
 samples += [("Post_P%d" % i, "Responder" if i <= 3 else "Non-responder") for i in range(1, 7)]
 base_mix = np.array([.15, .15, .2, .05, .1, .1, .05, .15, .05])
@@ -41,8 +45,10 @@ for s, resp in samples:
         mix[0] += .15; mix[1] -= .1  # responders richer in memory-like CD8
     mix /= mix.sum()
     for j, t in enumerate(rng.choice(list(types), size=80, p=mix)):
-        x = np.zeros(len(genes), dtype=np.float32)
-        noise = rng.random(len(genes)) < 0.08
+        # background genes: a steady gene-specific level (spanning 0-6) with small cell-to-cell noise,
+        # plus sparse random expression for the first genes; markers are added on top below
+        x = np.where(is_bg, base_level + rng.normal(0, 0.3, len(genes)), 0).astype(np.float32)
+        noise = (~is_bg) & (rng.random(len(genes)) < 0.08)
         x[noise] = rng.gamma(2, 1.2, noise.sum())
         for g in types[t]:
             x[gidx[g]] = rng.normal(7, 1.2)
