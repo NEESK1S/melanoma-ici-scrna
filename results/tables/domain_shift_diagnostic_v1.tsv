@@ -1,0 +1,11 @@
+cohort	model	n	score_min	score_max	linear_score_median	max_absolute_standardized_feature	interpretation
+sade_feldman	state9_l1	19	4.859548954018135e-06	0.9964561309406111	-0.3243802441814996	2.9797122732617467	Post-evaluation descriptive diagnostic; no refit or probability-calibration claim
+sade_feldman	ayers_plus_states_l1	19	0.002682486392812445	0.9895236881080208	0.057649120991377534	2.260573846534992	Post-evaluation descriptive diagnostic; no refit or probability-calibration claim
+hugo	state9_l1	26	3.4458208077464535e-34	0.9157006406900838	-53.30204283806896	25.865269898027034	Post-evaluation descriptive diagnostic; no refit or probability-calibration claim
+hugo	ayers_plus_states_l1	26	2.5831377198352997e-09	0.33730417785854944	-13.237152331138681	12.39221764601176	Post-evaluation descriptive diagnostic; no refit or probability-calibration claim
+riaz	state9_l1	49	1.3851550837859227e-35	0.9932823975711508	-46.6198911818606	29.021071920419217	Post-evaluation descriptive diagnostic; no refit or probability-calibration claim
+riaz	ayers_plus_states_l1	49	4.0862171454917094e-08	0.49645069147117554	-11.645532663055262	12.592972855076786	Post-evaluation descriptive diagnostic; no refit or probability-calibration claim
+gide	state9_l1	72	4.763126342257634e-38	0.24030731532314908	-52.78784567918473	30.910670397244346	Post-evaluation descriptive diagnostic; no refit or probability-calibration claim
+gide	ayers_plus_states_l1	72	1.3674593811516023e-07	0.9969196154926545	-8.235623615313237	12.744537054099531	Post-evaluation descriptive diagnostic; no refit or probability-calibration claim
+liu	state9_l1	102	3.274172298067211e-41	2.5147473005543718e-12	-67.19526283169813	30.456605923058138	Post-evaluation descriptive diagnostic; no refit or probability-calibration claim
+liu	ayers_plus_states_l1	102	1.315792945936262e-09	0.08237491063337989	-11.11938509064475	12.678390479271687	Post-evaluation descriptive diagnostic; no refit or probability-calibration claim

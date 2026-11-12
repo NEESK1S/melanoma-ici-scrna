@@ -37,15 +37,16 @@ cohorts:
     zenodo_record: https://zenodo.org/record/6968597
     assay: bulk RNA-seq; anti-PD-1 +/- anti-CTLA-4
     published_n: "pretreatment n to confirm on download"
-    optional: true
+    optional: false  # Required external cohort in the agreed four-cohort project scope.
   liu:
     role: validation
     accession: mel_dfci_2019
     source: cBioPortal
     url: https://cbioportal-datahub.s3.amazonaws.com/mel_dfci_2019.tar.gz
+    datahub_mirror: https://github.com/cBioPortal/datahub/tree/master/public/mel_dfci_2019
     assay: bulk RNA-seq; anti-PD-1
     published_n: "121 patients with RNA-seq"
-    optional: true
+    optional: false  # Required external cohort; not a training cohort.
 
 # ---- Step 1: QC and integration ---------------------------------------------
 qc:

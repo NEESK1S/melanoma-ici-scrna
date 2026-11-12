@@ -1,0 +1,45 @@
+{
+  "sade_feldman": {
+    "input_gene_rows": 36602,
+    "mapped_rows": 24515,
+    "unique_symbols": 24404,
+    "duplicate_mapping_rule": "arithmetic mean of gene-level rows"
+  },
+  "hugo": {
+    "input_gene_rows": 25268,
+    "mapped_rows": 24052,
+    "unique_symbols": 24006,
+    "duplicate_mapping_rule": "arithmetic mean of gene-level rows"
+  },
+  "riaz": {
+    "input_gene_rows": 22187,
+    "mapped_rows": 22065,
+    "unique_symbols": 22065,
+    "duplicate_mapping_rule": "arithmetic mean of gene-level rows"
+  },
+  "gide": {
+    "input_gene_rows": 60308,
+    "mapped_rows": 39751,
+    "unique_symbols": 39727,
+    "duplicate_mapping_rule": "arithmetic mean of gene-level rows",
+    "transcript_mapping_min_fraction": 1.0,
+    "transcript_reference": "GENCODE v40: exact versioned transcript-ID set match in every run; pipeline README default v38 was not the actual target set",
+    "transcript_reference_sha256": "6254e1c52470d74c37f5a7969ee5b1b7debdd9d6bbd9bf722e65fc3d873f3104",
+    "clinical_crosscheck_recist_n": 55,
+    "clinical_crosscheck_binary_n": 52
+  },
+  "liu": {
+    "input_gene_rows": 20848,
+    "mapped_rows": 20802,
+    "unique_symbols": 20786,
+    "duplicate_mapping_rule": "arithmetic mean of gene-level rows",
+    "identifier_used": "Original publisher gene symbols, canonicalized through NCBI gene info",
+    "expression_source": "Liu Supplementary Data 2; cBio clinical labels linked by verified Patient/Sample ID correspondence",
+    "mirror_expression_concordance_rtol": 1e-06,
+    "missing_Ayers_gene_in_both_sources": "CCL5"
+  },
+  "shared_gene_universe_n": 17219,
+  "gene_universe_sha256": "c1cd710245972dbb54f4c668500e8ecba650ad87602a36ca2670d369b3906314",
+  "plan_sha256": "219ba8fbda9ccc8f78a89e656c9393264ed214792eb7970e1263576eb319b129",
+  "external_performance_computed": false
+}

@@ -1,0 +1,36 @@
+{
+  "completed_utc": "2026-11-12T03:07:41.202569+00:00",
+  "frozen_model_sha256": "8866384e4f1c5bb37fbf4c1d3ce9c018e1fa8e1b130724b1c285d1d34138746b",
+  "inputs": {
+    "hugo": {
+      "features_sha256": "c8eed86c533116f5199ca63bee7dd52dc076e568b4b75cbcd6eb1f2f9e897c1c",
+      "metadata_sha256": "c7b1f5a5ad3cee64a9ccf7851197108cf7a0c119201923424c2d4a5e8196d0e2"
+    },
+    "riaz": {
+      "features_sha256": "1b15f0fdcad27e59703939590587d693c45c3365316728d2e994a59d5d00de5c",
+      "metadata_sha256": "3253c062e2be00ff8c81bbe43d6b602d790b98dd20d49be013b9786d53991dbc"
+    },
+    "gide": {
+      "features_sha256": "e2499a78827e2a8c48b686ba6a8fecaae4c0d907d634263e632eee29fbc109e0",
+      "metadata_sha256": "fd0ab191e0ca86d68471eb728e9ca96d3d27f547bcb2871ae42632a6a27feaf1"
+    },
+    "liu": {
+      "features_sha256": "02305bbec4472ae540ff4dc58d78f9b83f06f3c69d4cb7f785ff027a1d296df8",
+      "metadata_sha256": "4dac54ea417338790ae79ed023f471ec921e93bb20a7aa79d757b0159a613c11"
+    }
+  },
+  "fitting_on_external_cohorts": false,
+  "external_threshold_tuning": false,
+  "bootstrap_replicates": 2000,
+  "uncertainty": "Stratified patient percentile bootstrap, conditional on frozen model and class counts; not training uncertainty",
+  "all_predefined_views": [
+    "hugo/primary",
+    "riaz/primary",
+    "gide/primary",
+    "gide/objective_response_sensitivity",
+    "gide/PD1_benefit_sensitivity",
+    "gide/ipiPD1_benefit_sensitivity",
+    "liu/primary",
+    "liu/broader_timing_sensitivity"
+  ]
+}

@@ -9,4 +9,14 @@ logs/
 __pycache__/
 .ipynb_checkpoints/
 .DS_Store
+work/runtime_cache/
 tests/fixture/
+# Small, public-derived frozen inputs for reproducing the external evaluation.
+!data/processed/transfer/
+data/processed/transfer/*
+!data/processed/transfer/gene_universe.txt
+!data/processed/transfer/*_features.tsv
+!data/processed/transfer/*_patients.tsv
+!data/processed/transfer/*_biopsy_eligibility.tsv
+!data/processed/transfer/preparation_audit.json
+!data/processed/transfer/overlap_screen_audit.json

@@ -1,0 +1,2 @@
+# Preserve frozen table bytes; terminal tabs represent empty TSV fields.
+*.tsv -text whitespace=-blank-at-eol

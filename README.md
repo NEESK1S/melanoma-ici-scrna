@@ -1,130 +1,104 @@
-# Single-cell immune states predicting immunotherapy response in melanoma
+# Single-Cell Immune States Predicting Immunotherapy Response in Melanoma
 
-**02-718 Computational Medicine, Fall 2026 · Group 8**
-Po-Kuan (Jimmy) Lee (jimmylee), Ziyi Huang (ziyihuan)
+02-718 Computational Medicine · Fall 2026 · Group 8
 
-**Question.** Do pretreatment immune-cell states, measured by single-cell RNA-seq, predict
-checkpoint-inhibitor response in melanoma better than the Ayers T-cell-inflamed score?
+Po-Kuan (Jimmy) Lee (jimmylee) and Ziyi Huang (ziyihuan)
 
-We discover response-associated immune states in scRNA-seq (Sade-Feldman 2018, GSE120575),
-compress them into a frozen 5–20-gene signature, and test it once on four independent bulk
-RNA-seq cohorts (Hugo, Riaz, Gide, Liu) against the Ayers profile, CD8A and TCF7.
+We ask whether immune-state expression signatures derived from pretreatment single-cell
+RNA-seq discriminate immunotherapy response in independent bulk RNA-seq cohorts, and
+whether they add discrimination beyond an inflammatory-expression baseline.
 
-## Mid-project check-in (Nov 2026)
+## November 11 checkpoint
 
-**Status:** steps 0–3 run on the real data; next is the gene signature (step 4) and validation on bulk cohorts (steps 5–7).
+The single-cell analysis, model fitting and four-cohort external evaluation are complete
+for the processed-expression analysis. **Gide currently uses publicly deposited Kallisto
+quantifications. Raw FASTQ → FastQC → Salmon → tximport processing is in progress and has
+not produced validation results.** See [raw-processing status](docs/RAW_RNASEQ_STATUS.md).
 
-**Data:** 16,291 immune cells from 48 biopsies of 32 patients (GSE120575). Analysis uses the
-19 pretreatment biopsies: 9 responders, 10 non-responders.
+Models were trained only on the 19 Sade-Feldman pretreatment patients. Nine inherited
+immune-state markers were candidates; the primary L1 logistic model retained five.
+Hugo, Riaz, Gide and Liu were used only for external evaluation, without refitting.
 
-**Main result:** responders start treatment with more memory-like and fewer exhausted CD8 T cells.
-This reproduces Sade-Feldman et al. (2018), which checks that the pipeline works.
+| External cohort | Patients | Primary endpoint | Signature AUROC (95% CI) | Ayers17 proxy AUROC |
+|---|---:|---|---:|---:|
+| Hugo | 26 | Deposited response grouping | 0.464 (0.208–0.696) | 0.494 |
+| Riaz | 49 | Objective response | 0.685 (0.482–0.856) | 0.656 |
+| Gide | 72 | Clinical benefit, including durable SD | 0.695 (0.565–0.812) | 0.803 |
+| Liu | 102 | Objective response | 0.608 (0.488–0.725) | 0.520 |
 
-| Pretreatment biopsies (one value each) | Responders | Non-responders | q (FDR) |
-|---|---|---|---|
-| Memory-like share of CD8 T cells | 77% | 38% | 0.025 |
-| Exhausted CD8 T cells, % of immune cells | 13% | 30% | 0.025 |
-| B cells, % of immune cells | 9% | 1% | 0.047 |
+External performance varies across cohorts. The signature did not demonstrate improvement
+over the modified Ayers proxy after correction for the four primary comparisons.
+Nested patient-level leave-one-out AUROC in discovery was 0.911; it is reported separately
+and should not be interpreted as external performance.
 
-**Cell types** (all biopsies, labelled from marker genes without using response):
+![External AUROC estimates and uncertainty](results/figures/external_auc_intervals_v1.png)
+
+[Full results and limitations](docs/EXTERNAL_RESULTS_V1.md) ·
+[Analysis plan](docs/ANALYSIS_PLAN_V1.md) ·
+[Reproduction instructions](docs/REPRODUCE_TRANSFER.md) ·
+[中文讲解与汇报准备](docs/ZIYI_EXTERNAL_WALKTHROUGH.md)
+
+## What is included
+
+- Patient-level single-cell associations and discovery figures.
+- Two frozen models, four baseline scores and nested cross-validation outputs.
+- Four external cohorts, eligibility records, predictions, uncertainty intervals and paired comparisons.
+- Small frozen feature/metadata files for rerunning the evaluation without downloading FASTQs.
+- Source manifests, package versions, tests and documented analysis decisions.
+
+The Ayers comparator is an equal-weight signed-rank **17-gene proxy**, not the original
+weighted 18-gene assay. CCL5 was unavailable in the Liu source matrix; its exclusion was
+recorded before fitting and external scoring. Other limits include the 19-patient training
+set, sorted immune cells versus whole-tumor tissue, differing clinical endpoints and
+uncertain overlap between published cohorts. Logistic scores are not calibrated clinical
+response probabilities.
+
+## Reproduce the external evaluation
+
+Use a separate Python 3.13 environment. The small public-derived inputs under
+`data/processed/transfer/` are included; expression matrices and FASTQs are not.
+
+```bash
+python -m pip install -r envs/transfer_requirements.txt
+python -m unittest discover -s tests -p 'test_transfer*.py'
+python scripts/07_score_evaluate.py
+```
+
+The evaluation command checks the frozen model, feature, metadata and gene-universe hashes,
+then regenerates external tables and the evaluation timestamp. It does not train a model.
+For reconstruction from public expression sources and figure generation, follow
+[REPRODUCE_TRANSFER.md](docs/REPRODUCE_TRANSFER.md).
+
+## Single-cell discovery analysis
+
+The original analysis includes 16,291 immune cells from 48 biopsies of 32 patients.
+The pretreatment comparison uses 19 biopsies: 9 responders and 10 nonresponders.
+Memory-like cells account for a median 77% of CD8 T cells in responders versus 38%
+in nonresponders (BH q = 0.025), reproducing the direction of the published finding.
+This association is distinct from the bulk-expression classifier evaluated above.
 
 ![Immune cell states](results/figures/fig1c_umap_cell_states.png)
 
-**Cell-type fractions, responders vs non-responders** (one dot per pretreatment biopsy):
-
-![State proportions by response](results/figures/fig2_state_proportions_by_response.png)
-
-**First prediction check** (no model fitted; optimistic because it uses the same 19 biopsies):
-
-<img src="results/figures/fig3_prelim_roc.png" width="480" alt="Pre-specified predictor ROC curves">
-
-The Ayers score inverts here (AUROC 0.13) because it was built for bulk tumour tissue; on sorted
-immune cells it tracks T-cell activation instead. We compare against it in the bulk cohorts.
-
-**Questions for the TAs**
-1. Is reproducing the published result plus external validation enough novelty, or should we add a second angle (e.g. B-cell states)?
-2. Is comparing against Ayers only in bulk tumour cohorts acceptable?
-3. Gide raw FASTQ (tens of GB): course/PSC compute, or the processed Zenodo matrix?
-
-Full details: [`docs/CHECKIN.md`](docs/CHECKIN.md) (data summary, data-quality notes, all results).
-
-## Status
-
-| Step | Script | Status |
-|---|---|---|
-| 0. Download public data | `scripts/00_download.py` | done (files placed manually; see note) |
-| 1. QC, log-variance HVGs, PCA, Harmony, UMAP, Leiden | `scripts/01_sc_qc_integrate.py` | done |
-| 2. Gated cell-state annotation (CD3 → T; FOXP3 → Treg; CD8A vs CD4; CD8 memory-like vs exhausted) | `scripts/02_sc_annotate.py` | done |
-| 3. Patient-level association with response (pretreatment) | `scripts/03_association.py` | done |
-| 3b. Pre-specified predictor AUROCs on the discovery set (no fitting) | `scripts/03b_prespecified_auroc.py` | done |
-| 4. Signature: L1 logistic regression, nested leave-one-patient-out CV | `04_signature.py` | planned |
-| 5. Gide FASTQ → FastQC → Salmon → tximport | `05_bulk_quant.smk` | planned |
-| 6. Harmonize the four bulk cohorts | `06_bulk_harmonize.py` | planned |
-| 7. Score bulk cohorts; AUROC/AUPRC + bootstrap CIs, DeLong vs baselines | `07_score_evaluate.R` | planned |
-
-Steps 0-3 have run on the real GEO data; results are in `results/` and summarised in `docs/CHECKIN.md`, which is regenerated from the current outputs by `scripts/checkin_summary.py`.
-
-> **Note on downloads.** If `00_download.py` cannot reach GEO (e.g. a restricted network), download the
-> files in a browser and place them in `data/raw/<cohort>/` unchanged; every later step works the same.
-
-## Quick start
+Additional discovery figures and methods remain in [CHECKIN.md](docs/CHECKIN.md).
+The archived unsigned Ayers-labelled score is a legacy proxy; its low discovery AUROC
+does not establish a biological mechanism or superiority over the published assay.
 
 ```bash
 conda env create -f envs/environment.yml
 conda activate melanoma-ici
-
-python scripts/run_all.py          # download + steps 1-3 + check-in summary (~20-40 min, needs ~8 GB RAM)
-# or, with Snakemake:
-snakemake --cores 4
+python scripts/run_all.py
 ```
 
-Run a single step with `python scripts/02_sc_annotate.py` etc. Every step reads the previous
-step's output from `data/processed/`, so any step can be rerun alone. All parameters, paths,
-marker genes and baseline gene sets live in `config/config.yaml`.
+## Data sources
 
-**Test without the real data** (synthetic fixture, ~1 min; checks the code recovers a planted signal):
+| Cohort | Role | Public source |
+|---|---|---|
+| Sade-Feldman | Discovery and training | [GSE120575](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE120575) |
+| Hugo | External evaluation | [GSE78220](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE78220) |
+| Riaz | External evaluation | [GSE91061](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE91061) |
+| Gide | External evaluation | [Deposited quantifications](https://zenodo.org/records/6968597); [raw reads](https://www.ebi.ac.uk/ena/browser/view/PRJEB23709) |
+| Liu | External evaluation | Original paper Supplementary Data 2; [clinical mirror](https://github.com/cBioPortal/datahub/tree/master/public/mel_dfci_2019) |
 
-```bash
-python tests/run_fixture_test.py
-```
-
-## Data (all public, no application)
-
-| Cohort | Role | Source | Downloaded by |
-|---|---|---|---|
-| Sade-Feldman 2018 | discovery (scRNA-seq, 19 pretreatment biopsies) | [GEO GSE120575](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE120575) | `00_download.py` |
-| Hugo 2016 | validation (28 tumors) | [GEO GSE78220](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE78220) | `00_download.py` |
-| Riaz 2017 | validation (51 pretreatment) | [GEO GSE91061](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE91061) | `00_download.py` |
-| Gide 2019 | validation; raw FASTQ for the NGS step | [ENA PRJEB23709](https://www.ebi.ac.uk/ena/browser/view/PRJEB23709), [Zenodo processed](https://zenodo.org/record/6968597) | step 5 / manual |
-| Liu 2019 | validation (121 patients) | [cBioPortal mel_dfci_2019](https://www.cbioportal.org/study/summary?id=mel_dfci_2019) | `00_download.py --cohorts liu` |
-
-Raw and processed data are git-ignored and never edited in place.
-
-## Design decisions
-
-- **Patient-level statistics only.** Cells from one biopsy are not independent, so every test
-  uses one value per biopsy (proportions or pseudobulk), never per cell.
-- **Annotation uses no response labels.** Clusters are labelled from canonical markers before
-  response is looked at, so step 3 cannot leak into step 2.
-- **HVGs by log-variance.** The GEO matrix is already log-scaled; Scanpy's `seurat` flavour
-  back-transforms with `expm1`, which distorts log2 values, so variance of log expression is used.
-- **Harmony on biopsy** removes biopsy-level technical effects before clustering.
-- **Frozen signature.** The gene list is written once in step 4 and never refit after external
-  scoring starts.
-
-## Repository layout
-
-```
-config/config.yaml   paths, seed, cohorts, marker and baseline gene sets
-envs/                conda environment
-scripts/             numbered pipeline steps + shared helpers
-tests/               synthetic fixture and end-to-end test
-data/                raw/ and processed/ (git-ignored)
-results/             figures/ and tables/
-docs/                CHECKIN.md, ai_tools.md
-```
-
-## AI tool use
-
-Code scaffolding was drafted with Claude (Anthropic) and reviewed and run by the team; see
-`docs/ai_tools.md`, as required by the course policy.
+Exact sources, clinical mappings and checksums are documented in
+[REFERENCE_AUDIT_V1.md](docs/REFERENCE_AUDIT_V1.md) and `config/source_manifest_v1.json`.
+AI assistance and remaining team review are recorded in [ai_tools.md](docs/ai_tools.md).

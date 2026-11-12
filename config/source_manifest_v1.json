@@ -1,0 +1,155 @@
+{
+  "analysis_id": "immune_state_transfer_v1",
+  "files": [
+    {
+      "path": "data/raw/sade_feldman/GSE120575_family.soft.gz",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE120nnn/GSE120575/soft/GSE120575_family.soft.gz",
+      "snapshot_file_sha256": "da2509ac59ec46c905b0c51d4fa25f8e5784cd67bf8b28b69d72a9a4e7268605",
+      "validation_sha256": "da2509ac59ec46c905b0c51d4fa25f8e5784cd67bf8b28b69d72a9a4e7268605"
+    },
+    {
+      "path": "data/raw/hugo/GSE78220_family.soft.gz",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE78nnn/GSE78220/soft/GSE78220_family.soft.gz",
+      "snapshot_file_sha256": "ed47c48810839ede910542b73002bff1506e70d5adeea5bd16367ecc9fe64c6d",
+      "validation_sha256": "ed47c48810839ede910542b73002bff1506e70d5adeea5bd16367ecc9fe64c6d"
+    },
+    {
+      "path": "data/raw/riaz/GSE91061_family.soft.gz",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE91nnn/GSE91061/soft/GSE91061_family.soft.gz",
+      "snapshot_file_sha256": "2ecd5f064b076fdce58fd651b0a3404cc01ef889c5cfb8d760dc5c7a01adeaf9",
+      "validation_sha256": "2ecd5f064b076fdce58fd651b0a3404cc01ef889c5cfb8d760dc5c7a01adeaf9"
+    },
+    {
+      "path": "data/raw/sade_feldman/GSE120575_Sade_Feldman_melanoma_single_cells_TPM_GEO.txt.gz",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE120nnn/GSE120575/suppl/GSE120575_Sade_Feldman_melanoma_single_cells_TPM_GEO.txt.gz",
+      "snapshot_file_sha256": "43fa3d50acd151be89aa8e94ac83cc730dbbf7623473339c5534b77c16d48e3f",
+      "validation_sha256": "43fa3d50acd151be89aa8e94ac83cc730dbbf7623473339c5534b77c16d48e3f"
+    },
+    {
+      "path": "data/raw/sade_feldman/GSE120575_patient_ID_single_cells.txt.gz",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE120nnn/GSE120575/suppl/GSE120575_patient_ID_single_cells.txt.gz",
+      "snapshot_file_sha256": "6a228029df713006fb465f02cc3e1e17540b0ddaf4b69374b116aeb135cdf73f",
+      "validation_sha256": "6a228029df713006fb465f02cc3e1e17540b0ddaf4b69374b116aeb135cdf73f"
+    },
+    {
+      "path": "data/raw/hugo/GSE78220_PatientFPKM.xlsx",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE78nnn/GSE78220/suppl/GSE78220_PatientFPKM.xlsx",
+      "snapshot_file_sha256": "ae3b044f23a0a4cd2859da36726a220856c35216a169c17f93dfc3bd20b04de6",
+      "validation_sha256": "ae3b044f23a0a4cd2859da36726a220856c35216a169c17f93dfc3bd20b04de6"
+    },
+    {
+      "path": "data/raw/riaz/GSE91061_BMS038109Sample.hg19KnownGene.fpkm.csv.gz",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE91nnn/GSE91061/suppl/GSE91061_BMS038109Sample.hg19KnownGene.fpkm.csv.gz",
+      "snapshot_file_sha256": "987c7637e72ff5ad9c9630b0ee959064713cd8f57348d05003fb85a2f4cc43d5",
+      "validation_sha256": "987c7637e72ff5ad9c9630b0ee959064713cd8f57348d05003fb85a2f4cc43d5"
+    },
+    {
+      "path": "data/raw/liu/data_clinical_patient.txt",
+      "url": "https://media.githubusercontent.com/media/cBioPortal/datahub/master/public/mel_dfci_2019/data_clinical_patient.txt",
+      "snapshot_file_sha256": "3defdf06485e877d4b91b6b69c8e7af5615dd749c9dea54662ca3f4d0bc760a1",
+      "validation_sha256": "3defdf06485e877d4b91b6b69c8e7af5615dd749c9dea54662ca3f4d0bc760a1"
+    },
+    {
+      "path": "data/raw/liu/data_clinical_sample.txt",
+      "url": "https://media.githubusercontent.com/media/cBioPortal/datahub/master/public/mel_dfci_2019/data_clinical_sample.txt",
+      "snapshot_file_sha256": "f665b8688708327e7a32f2d5a4efa3e34e7a7c849a9eb3996ec50e19d9111316",
+      "validation_sha256": "f665b8688708327e7a32f2d5a4efa3e34e7a7c849a9eb3996ec50e19d9111316"
+    },
+    {
+      "path": "data/raw/liu/data_mrna_seq_tpm.txt",
+      "url": "https://media.githubusercontent.com/media/cBioPortal/datahub/master/public/mel_dfci_2019/data_mrna_seq_tpm.txt",
+      "snapshot_file_sha256": "5b12ee2a161cbce35274d5ed6a999e89d6fcb21679cd10f2f8e8e0374c6c2dd4",
+      "validation_sha256": "5b12ee2a161cbce35274d5ed6a999e89d6fcb21679cd10f2f8e8e0374c6c2dd4"
+    },
+    {
+      "path": "data/raw/liu/meta_mrna_seq_tpm.txt",
+      "url": "https://raw.githubusercontent.com/cBioPortal/datahub/master/public/mel_dfci_2019/meta_mrna_seq_tpm.txt",
+      "snapshot_file_sha256": "eef866a8e2a4148dab228c5aed2cd5a11d9bfe001f60abb6c4c1098bce77d51f",
+      "validation_sha256": "eef866a8e2a4148dab228c5aed2cd5a11d9bfe001f60abb6c4c1098bce77d51f"
+    },
+    {
+      "path": "data/raw/gide/Gide_kallisto1.zip",
+      "url": "https://zenodo.org/api/records/6968597/files/Gide_kallisto1.zip/content",
+      "snapshot_file_sha256": "0123e10a4fcc8e22beb3b73e47598fb4c929d9c7c1f9c6fa1b3f2006578f257c",
+      "validation_sha256": "0123e10a4fcc8e22beb3b73e47598fb4c929d9c7c1f9c6fa1b3f2006578f257c"
+    },
+    {
+      "path": "data/raw/gide/Gide_kallisto2.zip",
+      "url": "https://zenodo.org/api/records/6968597/files/Gide_kallisto2.zip/content",
+      "snapshot_file_sha256": "d5f4c2e17a7a3197fbeb6a6b82151a2e03f2637f98b51d5891a92beec4b0955b",
+      "validation_sha256": "d5f4c2e17a7a3197fbeb6a6b82151a2e03f2637f98b51d5891a92beec4b0955b"
+    },
+    {
+      "path": "data/raw/gide/Gide_kallisto3.zip",
+      "url": "https://zenodo.org/api/records/6968597/files/Gide_kallisto3.zip/content",
+      "snapshot_file_sha256": "49cbb209be0bf358ca98150b0fed0c216dd782753a22c0c2225c180e69ab17dc",
+      "validation_sha256": "49cbb209be0bf358ca98150b0fed0c216dd782753a22c0c2225c180e69ab17dc"
+    },
+    {
+      "path": "data/raw/gide/Gide_kallisto4.zip",
+      "url": "https://zenodo.org/api/records/6968597/files/Gide_kallisto4.zip/content",
+      "snapshot_file_sha256": "836c4b6436533604f2bfe90bdb0e33632c70704d50a883e67953210716ab5193",
+      "validation_sha256": "836c4b6436533604f2bfe90bdb0e33632c70704d50a883e67953210716ab5193"
+    },
+    {
+      "path": "data/raw/gide/Gide_kallisto5.zip",
+      "url": "https://zenodo.org/api/records/6968597/files/Gide_kallisto5.zip/content",
+      "snapshot_file_sha256": "f0a1deb8227c9d5cae3e180426c44c1bc4c748b12fc1430b3a7822b055244fcf",
+      "validation_sha256": "f0a1deb8227c9d5cae3e180426c44c1bc4c748b12fc1430b3a7822b055244fcf"
+    },
+    {
+      "path": "data/raw/gide/Gide_kallisto6.zip",
+      "url": "https://zenodo.org/api/records/6968597/files/Gide_kallisto6.zip/content",
+      "snapshot_file_sha256": "8f4fe74f06e36ae83bdc035e5d64165577afc6ffdb491b41e8a1b7df4f0702c2",
+      "validation_sha256": "8f4fe74f06e36ae83bdc035e5d64165577afc6ffdb491b41e8a1b7df4f0702c2"
+    },
+    {
+      "path": "data/raw/gide/Gide_data_PASS_ON.RData",
+      "url": "https://raw.githubusercontent.com/dukekuang/PASS-ON-codes/main/data/Gide_data.RData",
+      "snapshot_file_sha256": "1e425876f630bc1af554b9aa47b8e38695e0bfe0be21a2e86fd7c4fc84653470",
+      "validation_sha256": "1e425876f630bc1af554b9aa47b8e38695e0bfe0be21a2e86fd7c4fc84653470"
+    },
+    {
+      "path": "data/raw/gide/predictio_dataset20.json",
+      "url": "https://predictio.ca/api/dataset/20",
+      "snapshot_file_sha256": "d89c7a3ba91c65c97724152d5da2c3ec4354b5323db4c863f645b8d7e2579741",
+      "json_projection": [
+        "dataset_patient"
+      ],
+      "validation_sha256": "05e57932cf7f989f4a21ef3a125d4bb80f485dacd806e281763c8d0a2896e06e"
+    },
+    {
+      "path": "data/raw/gide/ena_PRJEB23709_filereport.tsv",
+      "url": "https://www.ebi.ac.uk/ena/portal/api/filereport?accession=PRJEB23709&result=read_run&fields=run_accession%2Csample_accession%2Csample_alias%2Clibrary_strategy%2Cfastq_ftp%2Cfastq_bytes&format=tsv&download=true",
+      "snapshot_file_sha256": "6882963ae6bf080ba9dd96e32793a11d702a60ef8e808976723667df323fbf4a",
+      "tsv_sort_key": "run_accession",
+      "validation_sha256": "255a2b25ae3468df72afec5334ca10da302260e499f185dd2108b2e396c7bb58"
+    },
+    {
+      "path": "data/raw/reference/Homo_sapiens.gene_info.gz",
+      "url": "https://ftp.ncbi.nlm.nih.gov/gene/DATA/GENE_INFO/Mammalia/Homo_sapiens.gene_info.gz",
+      "snapshot_file_sha256": "8def80d4ef9bd832bd41239be5f34d46f6dc98c3b2fd959046b27c9c505990d6",
+      "validation_sha256": "8def80d4ef9bd832bd41239be5f34d46f6dc98c3b2fd959046b27c9c505990d6"
+    },
+    {
+      "path": "data/raw/reference/gencode.v40.annotation.gtf.gz",
+      "url": "https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_40/gencode.v40.annotation.gtf.gz",
+      "snapshot_file_sha256": "6254e1c52470d74c37f5a7969ee5b1b7debdd9d6bbd9bf722e65fc3d873f3104",
+      "validation_sha256": "6254e1c52470d74c37f5a7969ee5b1b7debdd9d6bbd9bf722e65fc3d873f3104"
+    },
+    {
+      "path": "data/raw/liu/41591_2019_654_MOESM3_ESM.txt",
+      "url": "https://static-content.springer.com/esm/art%3A10.1038%2Fs41591-019-0654-5/MediaObjects/41591_2019_654_MOESM3_ESM.txt",
+      "snapshot_file_sha256": "80d3a6e6ec7a2c89101ed9f1c9078dda32c2f7152fb20d0e24edcadf37871553",
+      "validation_sha256": "80d3a6e6ec7a2c89101ed9f1c9078dda32c2f7152fb20d0e24edcadf37871553"
+    }
+  ],
+  "note": "Version-checked analysis sources; exact GENCODE v40 target compatibility established before external scoring.",
+  "derived_files": [
+    {
+      "path": "data/raw/gide/pass_on_clinical_export.tsv",
+      "source": "data/raw/gide/Gide_data_PASS_ON.RData",
+      "sha256": "9ed706675026d6187002ee2710ab1fc5f5254d00c9d0984ac092a780a23794e8"
+    }
+  ]
+}

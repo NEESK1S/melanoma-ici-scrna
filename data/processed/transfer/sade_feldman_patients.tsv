@@ -1,0 +1,20 @@
+patient_key	patient_id	response	therapy	n_cells	y	primary	endpoint
+sade_feldman::P1	P1	R	anti-CTLA4	229	1	True	Sade-Feldman deposited response label
+sade_feldman::P2	P2	NR	anti-PD1	337	0	True	Sade-Feldman deposited response label
+sade_feldman::P3	P3	NR	anti-PD1	245	0	True	Sade-Feldman deposited response label
+sade_feldman::P4	P4	NR	anti-CTLA4+PD1	311	0	True	Sade-Feldman deposited response label
+sade_feldman::P6	P6	NR	anti-CTLA4	288	0	True	Sade-Feldman deposited response label
+sade_feldman::P7	P7	R	anti-CTLA4+PD1	368	1	True	Sade-Feldman deposited response label
+sade_feldman::P8	P8	R	anti-CTLA4+PD1	267	1	True	Sade-Feldman deposited response label
+sade_feldman::P12	P12	NR	anti-PD1	330	0	True	Sade-Feldman deposited response label
+sade_feldman::P15	P15	NR	anti-PD1	304	0	True	Sade-Feldman deposited response label
+sade_feldman::P20	P20	NR	anti-PD1	323	0	True	Sade-Feldman deposited response label
+sade_feldman::P24	P24	R	anti-PD1	338	1	True	Sade-Feldman deposited response label
+sade_feldman::P25	P25	NR	anti-PD1	371	0	True	Sade-Feldman deposited response label
+sade_feldman::P26	P26	R	anti-CTLA4+PD1	333	1	True	Sade-Feldman deposited response label
+sade_feldman::P27	P27	NR	anti-PD1	343	0	True	Sade-Feldman deposited response label
+sade_feldman::P28	P28	R	anti-CTLA4+PD1	337	1	True	Sade-Feldman deposited response label
+sade_feldman::P29	P29	R	anti-PD1	163	1	True	Sade-Feldman deposited response label
+sade_feldman::P31	P31	NR	anti-PD1	351	0	True	Sade-Feldman deposited response label
+sade_feldman::P33	P33	R	anti-PD1	452	1	True	Sade-Feldman deposited response label
+sade_feldman::P35	P35	R	anti-PD1	238	1	True	Sade-Feldman deposited response label

@@ -1,0 +1,7 @@
+{
+  "model_file": "models/immune_state_v1.json",
+  "model_sha256": "8866384e4f1c5bb37fbf4c1d3ce9c018e1fa8e1b130724b1c285d1d34138746b",
+  "frozen_utc": "2026-11-12T03:06:43.760504+00:00",
+  "external_scoring_completed": true,
+  "external_evaluation_completed_utc": "2026-11-12T03:07:41.202569+00:00"
+}

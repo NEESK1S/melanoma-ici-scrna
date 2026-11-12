@@ -1,5 +1,13 @@
 # Mid-project check-in - Group 8
 
+> **Historical Nov 7 discovery snapshot, superseded for current progress.** Use
+> [the Nov 11 results](EXTERNAL_RESULTS_V1.md) and [learning/check-in guide](ZIYI_EXTERNAL_WALKTHROUGH.md).
+> The archived “Ayers” value below is an unsigned mean-z proxy, not the published
+> weighted assay. The causal explanation given for its low AUC was not established
+> by these data. Its old labels, pending-work list and download-size estimate must
+> not be used as the current analysis description. Original numbers are retained
+> here to preserve the record.
+
 Generated 2026-11-07 by `scripts/checkin_summary.py`. Re-run it after any step to refresh.
 
 ## Progress

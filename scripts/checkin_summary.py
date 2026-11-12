@@ -87,6 +87,7 @@ def main() -> int:
         ("7. External scoring + metrics", False),
     ]
     md = [f"# Mid-project check-in - Group 8", "",
+          "> This generator describes the original discovery workflow only. For current external results use docs/EXTERNAL_RESULTS_V1.md. The archived Ayers label denotes an unsigned mean-z proxy, not the published assay.", "",
           f"Generated {date.today().isoformat()} by `scripts/checkin_summary.py`. Re-run it after any step to refresh.", "",
           "## Progress", "", "| Step | Status |", "| --- | --- |"]
     md += [f"| {s} | {'done' if ok else 'to do'} |" for s, ok in steps]
@@ -110,20 +111,21 @@ def main() -> int:
     auc = tabs / "prelim_auroc_pre.tsv"
     if auc.exists():
         t2 = pd.read_csv(auc, sep="\t")
+        t2["predictor"] = t2["predictor"].replace({"Ayers T-cell-inflamed score":"Legacy unsigned Ayers-gene proxy"})
         t2["AUROC [95% CI]"] = t2.apply(lambda r: f"{r.AUROC:.2f} [{r.CI_low:.2f}-{r.CI_high:.2f}]", axis=1)
         md += ["## Pre-specified predictors on the discovery set (no model fitted)", "",
                t2[["predictor", "AUROC [95% CI]"]].to_markdown(index=False), "",
                "Optimistic by design: these are the same 19 biopsies where the differences were found, so this is "
-               "not validation. The Ayers score inverts here because it was built for bulk tumour tissue (it measures "
-               "immune infiltration); in CD45+-sorted cells every cell is immune, so it tracks activated/exhausted "
-               "T-cell genes instead. The fair comparison against Ayers is in the bulk cohorts (step 7). "
+               "not validation. The archived Ayers-labelled implementation is an unsigned mean-z proxy, not "
+               "the published weighted assay. Its low AUC does not establish a biological mechanism or "
+               "superiority over the original assay. Current comparisons are described in EXTERNAL_RESULTS_V1.md. "
                "95% CIs from 2,000 stratified bootstrap resamples of biopsies.", ""]
     md += ["## Figures", ""] + [f"- `results/figures/{f}`" for f in figs_done] + [""]
     md += ["## Blockers and decisions for the TAs", "",
-           "1. Gide raw FASTQ (~tens of GB): process on PSC / course compute, or use the processed Zenodo matrix?",
+           "1. Gide raw FASTQ is a separate NGS exercise; check ENA file sizes and course requirements before scheduling it.",
            "2. Response labels differ across cohorts (RECIST vs clinical benefit): OK to report each cohort separately rather than pooled?",
            "3. Memory-like vs exhausted CD8 is assigned per cluster from marker scores. Is that sufficient, or should we sub-cluster CD8 T cells?",
-           "4. The Ayers baseline inverts on CD45+ pseudobulk (AUROC 0.13). Plan: compare against Ayers only in bulk tumour cohorts. Agree?",
+           "4. The archived unsigned Ayers-gene proxy is not the original assay; current external comparisons use an explicitly modified 17-gene proxy (see EXTERNAL_RESULTS_V1.md).",
            "5. Step 3 overlaps with the published finding by design (same cohort). Is reproducing it plus external validation enough novelty, or should we add a second axis (e.g. B-cell / myeloid states)?",
            "", "## Next two weeks", "",
            "- Step 4: L1 logistic regression on pretreatment pseudobulk with nested leave-one-patient-out CV; freeze signature.",

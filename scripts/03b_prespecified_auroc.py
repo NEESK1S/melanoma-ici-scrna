@@ -63,9 +63,9 @@ def main() -> int:
         "CD8A expression": pb["CD8A"].to_numpy(),
         "TCF7 expression": pb["TCF7"].to_numpy(),
     }
-    # Note: Ayers was built on bulk TUMOUR tissue, where it reflects how inflamed the tumour is.
-    # In CD45+-sorted cells every cell is immune, so the score instead tracks activated /
-    # exhausted T-cell genes and can invert. The fair Ayers comparison is in the bulk cohorts.
+    # Legacy score: unsigned mean z-expression, not the published weighted Ayers assay.
+    # Preserve its archived table key for recovery checks, but label plots accurately.
+    # Its low discovery AUC does not establish a biological cause or assay superiority.
     ref = "Ayers T-cell-inflamed score"
     rng = np.random.default_rng(cfg["seed"])
     ci, _ = boot_ci(y, scores, rng, ref)
@@ -82,15 +82,16 @@ def main() -> int:
     for k, s in scores.items():
         fpr, tpr, _ = roc_curve(y, s)
         r = res.set_index("predictor").loc[k]
+        display_name = "Legacy unsigned Ayers-gene proxy" if k == ref else k
         ax.plot(fpr, tpr, lw=2 if k.startswith("Memory") or k == ref else 1.2,
-                label=f"{k}: {r.AUROC:.2f} [{r.CI_low:.2f}-{r.CI_high:.2f}]")
+                label=f"{display_name}: {r.AUROC:.2f} [{r.CI_low:.2f}-{r.CI_high:.2f}]")
     ax.plot([0, 1], [0, 1], ls="--", c="grey", lw=0.8)
     ax.set_xlabel("False positive rate")
     ax.set_ylabel("True positive rate")
     ax.set_title("Pre-specified predictors, discovery set only\n(19 pretreatment biopsies; optimistic, not validation)",
                  fontsize=10)
-    fig.text(0.5, 0.01, "Ayers is a bulk-tumour score; on CD45+-sorted cells it tracks T-cell activation and inverts.\n"
-             "Its fair comparison is in the bulk validation cohorts.", ha="center", fontsize=7, color="dimgray")
+    fig.text(0.5, 0.01, "The legacy unsigned gene proxy is not the published weighted Ayers assay.\n"
+             "These discovery-only scores do not establish clinical prediction or a mechanism.", ha="center", fontsize=7, color="dimgray")
     ax.legend(fontsize=7, loc="lower right")
     fig.tight_layout(rect=(0, 0.05, 1, 1))
     fig.savefig(figs / "fig3_prelim_roc.png", dpi=200)

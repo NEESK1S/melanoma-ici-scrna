@@ -1,0 +1,61 @@
+{
+  "analysis_id": "immune_state_transfer_v1",
+  "seed": 718,
+  "status": "Exploratory implementation plan fixed before external model scoring; discovery results already known",
+  "discovery_cohort": "sade_feldman",
+  "external_cohorts": ["hugo", "riaz", "gide", "liu"],
+  "memory_genes": ["TCF7", "IL7R", "SELL", "CCR7"],
+  "exhausted_genes": ["HAVCR2", "ENTPD1", "LAG3", "PDCD1", "TOX"],
+  "ayers_genes": ["CCL5", "CD27", "CD274", "CD276", "CD8A", "CMKLR1", "CXCL9", "CXCR6", "HLA-DQA1", "HLA-DRB1", "HLA-E", "IDO1", "LAG3", "NKG7", "PDCD1LG2", "PSMB10", "STAT1", "TIGIT"],
+  "ayers_negative_gene": "CD276",
+  "primary_model": "state9_l1",
+  "secondary_model": "ayers_plus_states_l1",
+  "secondary_features": ["ayers18_signed_rank_proxy", "memory_rank_mean", "exhausted_rank_mean"],
+  "baselines": ["ayers18_signed_rank_proxy", "TCF7_rank", "CD8A_rank", "memory_minus_exhausted"],
+  "rank_rule": "(average within-sample rank - 1)/(N-1), using the fixed intersection of mapped assayed gene symbols in all five cohorts; no outcome-based filtering",
+  "discovery_aggregation": "Invert deposited log2(TPM+1) per cell, then mean linear TPM over pretreatment CD45+ cells per patient; ranks are computed only after aggregation",
+  "bulk_aggregation": "Normalize nonnegative biopsy abundance to sum 1e6 after symbol mapping; average multiple eligible pretreatment biopsies per patient, then rank",
+  "primary_outcomes": {
+    "hugo": "Deposited response grouping: Complete/Partial Response=1, Progressive Disease=0; retain Hugo study-endpoint caveat rather than assert identical RECIST endpoints",
+    "riaz": "Objective response proxy from deposited categories: PRCR=1, SD/PD=0; UNK excluded",
+    "gide": "Published clinical-benefit grouping: Response=1, No_Response=0; includes durable SD per original study; source PASS-ON clinical object, cross-checked against PredictIO",
+    "liu": "CR/PR=1, SD/PD=0; Mixed Response excluded; restrict primary evaluation to BIOPSY_CONTEXT=Pre-PD1"
+  },
+  "sensitivity_analyses": [
+    "Gide RECIST CR/PR vs SD/PD, using exactly the same frozen predictions",
+    "Gide monotherapy and combination therapy strata, retaining the published benefit labels",
+    "Liu broaden timing to Pre-PD1/Pre-Ipi/On-Ipi (all before target PD1 per context); retain timing caveat and exclude On-PD1 and mixed outcomes"
+  ],
+  "patient_unit": "One row per patient; cohort-scoped identifiers; Hugo Pt27A/B aggregated before ranking; unknown timing or outcome excluded and logged",
+  "model": {
+    "estimator": "LogisticRegression",
+    "penalty": "l1",
+    "solver": "liblinear",
+    "class_weight": "balanced",
+    "intercept_scaling": 100,
+    "max_iter": 10000,
+    "C_grid": [0.03, 0.1, 0.3, 1.0, 3.0, 10.0],
+    "inner_folds": 3,
+    "inner_repeats": 3,
+    "selection_metric": "neg_log_loss",
+    "outer_cv": "LeaveOneOut over the 19 distinct pretreatment patients",
+    "scaling": "StandardScaler fitted inside each training pipeline; no external-cohort centering or refit"
+  },
+  "evaluation": {
+    "bootstrap_replicates": 2000,
+    "metrics": ["AUROC", "average_precision"],
+    "external_bootstrap": "Patient-level stratified resampling, paired across methods; conditional on the frozen fitted models and observed class counts",
+    "primary_comparison": "state9_l1 versus fixed ayers18_signed_rank_proxy in each of four external cohorts",
+    "primary_multiple_testing": "BH correction over four two-sided paired DeLong comparisons; exploratory interpretation",
+    "secondary_comparisons": "Descriptive with paired bootstrap intervals; no best-model selection from external outcomes",
+    "decision_threshold": "None tuned on external data; probabilities treated as ranking scores, not clinically calibrated risk"
+  },
+  "limitations": [
+    "Only 19 discovery patients with mixed checkpoint regimens and study-provided response labels",
+    "Nine candidates are inherited marker genes, not newly discovered genes; L1 may retain fewer than five and no minimum is forced",
+    "Ranks do not remove cell-composition or platform effects",
+    "Ayers baseline is a signed rank proxy, not the original weighted clinical assay",
+    "Public cohort-specific IDs cannot by themselves prove absence of patient overlap; source and expression-similarity audit required",
+    "Gide uses public Kallisto re-quantification, not a new FASTQ-to-Salmon run; the original raw-NGS deliverable remains separate"
+  ]
+}

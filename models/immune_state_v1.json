@@ -1,0 +1,136 @@
+{
+  "analysis_id": "immune_state_transfer_v1",
+  "frozen_utc": "2026-11-12T03:06:43.760504+00:00",
+  "external_performance_inspected": false,
+  "training_patient_ids": [
+    "sade_feldman::P1",
+    "sade_feldman::P2",
+    "sade_feldman::P3",
+    "sade_feldman::P4",
+    "sade_feldman::P6",
+    "sade_feldman::P7",
+    "sade_feldman::P8",
+    "sade_feldman::P12",
+    "sade_feldman::P15",
+    "sade_feldman::P20",
+    "sade_feldman::P24",
+    "sade_feldman::P25",
+    "sade_feldman::P26",
+    "sade_feldman::P27",
+    "sade_feldman::P28",
+    "sade_feldman::P29",
+    "sade_feldman::P31",
+    "sade_feldman::P33",
+    "sade_feldman::P35"
+  ],
+  "plan_sha256": "219ba8fbda9ccc8f78a89e656c9393264ed214792eb7970e1263576eb319b129",
+  "source_manifest_sha256": "180362ffe4174e9d059028d4725b15e08cc8567dd774e0ac3dc7aa367d2a8624",
+  "universe_sha256": "c1cd710245972dbb54f4c668500e8ecba650ad87602a36ca2670d369b3906314",
+  "discovery_features_sha256": "679c7ef9de961710e3796ba1274c50cedfef4dc48c133333a9173808a01dc163",
+  "discovery_metadata_sha256": "8f9735e036e65b4dc21446ce617715cceb1ebcf39ed6cd1e34135e0e539f531a",
+  "preprocessing_audit_sha256": "52a4a67fd79645f1f7c5c11ecc2333fe89345ddda044431d1a455108aca8fdaa",
+  "implementation_sha256": {
+    "04_signature.py": "fc5e6e8a36c555fb8706b913794a4569e9bb58eef82913af875cc9b163045d06",
+    "06b_prepare_transfer.py": "59aad07c953839265b68ec2c79b1a0297b5a407add8e836794bbbe0a4bff094e",
+    "transfer_common.py": "d3b5878745809aa98f8bbeb4bc52ff34bbe8f2258d1edffa2e810501b058aea9",
+    "transfer_model.py": "d49223a7a9e5165acfab4ee5adcd5cdd4251462442a00677b8945e8152f4c5b8"
+  },
+  "external_features_sha256": {
+    "hugo": "c8eed86c533116f5199ca63bee7dd52dc076e568b4b75cbcd6eb1f2f9e897c1c",
+    "riaz": "1b15f0fdcad27e59703939590587d693c45c3365316728d2e994a59d5d00de5c",
+    "gide": "e2499a78827e2a8c48b686ba6a8fecaae4c0d907d634263e632eee29fbc109e0",
+    "liu": "02305bbec4472ae540ff4dc58d78f9b83f06f3c69d4cb7f785ff027a1d296df8"
+  },
+  "external_metadata_sha256": {
+    "hugo": "c7b1f5a5ad3cee64a9ccf7851197108cf7a0c119201923424c2d4a5e8196d0e2",
+    "riaz": "3253c062e2be00ff8c81bbe43d6b602d790b98dd20d49be013b9786d53991dbc",
+    "gide": "fd0ab191e0ca86d68471eb728e9ca96d3d27f547bcb2871ae42632a6a27feaf1",
+    "liu": "4dac54ea417338790ae79ed023f471ec921e93bb20a7aa79d757b0159a613c11"
+  },
+  "software": {
+    "python": "3.13.5",
+    "numpy": "2.2.5",
+    "pandas": "2.3.2",
+    "scipy": "1.16.0",
+    "sklearn": "1.7.1"
+  },
+  "interpretation": "Uncalibrated ranking scores; all fitting used discovery patients only",
+  "models": {
+    "state9_l1": {
+      "features": [
+        "gene::TCF7",
+        "gene::IL7R",
+        "gene::SELL",
+        "gene::CCR7",
+        "gene::HAVCR2",
+        "gene::ENTPD1",
+        "gene::LAG3",
+        "gene::PDCD1",
+        "gene::TOX"
+      ],
+      "scaler_mean": [
+        0.8105318179872105,
+        0.9578867892229473,
+        0.9571562196231579,
+        0.9083242139498949,
+        0.914884056464684,
+        0.8410384481355262,
+        0.7728142519150525,
+        0.9336282103796316,
+        0.7858483472008948
+      ],
+      "scaler_scale": [
+        0.09802208921844993,
+        0.026924761964500863,
+        0.032595770921478515,
+        0.09708996897343636,
+        0.0795909980854772,
+        0.1129497973965632,
+        0.12365145584243159,
+        0.04607683584817311,
+        0.08177713553504051
+      ],
+      "coefficients": [
+        0.0,
+        0.0,
+        2.431893533213263,
+        3.057678299726277,
+        -0.34190323817653634,
+        -1.1326016887472625,
+        0.0,
+        0.0,
+        0.9274164390617551
+      ],
+      "intercept": -1.6267947280850765,
+      "selected_C": 3.0,
+      "inner_cv_neg_log_loss": -0.3326544468200296,
+      "positive_class": 1
+    },
+    "ayers_plus_states_l1": {
+      "features": [
+        "ayers17_signed_rank_proxy",
+        "memory_rank_mean",
+        "exhausted_rank_mean"
+      ],
+      "scaler_mean": [
+        0.7165310836417368,
+        0.9084747601958422,
+        0.8496426628193159
+      ],
+      "scaler_scale": [
+        0.03900059700301346,
+        0.05575497958282234,
+        0.06953639813433105
+      ],
+      "coefficients": [
+        -1.4059632406388451,
+        2.2574425868410937,
+        0.13797458301163026
+      ],
+      "intercept": -0.4092186098653459,
+      "selected_C": 3.0,
+      "inner_cv_neg_log_loss": -0.32589258416929756,
+      "positive_class": 1
+    }
+  }
+}

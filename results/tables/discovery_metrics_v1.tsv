@@ -1,0 +1,7 @@
+method	n	responders	AUROC	average_precision	evaluation
+state9_l1	19	9	0.9111111111111111	0.8412257495590829	nested patient LOOCV
+ayers_plus_states_l1	19	9	0.888888888888889	0.7765792849126183	nested patient LOOCV
+ayers17_signed_rank_proxy	19	9	0.13333333333333333	0.3374604936782439	fixed score, discovery patients
+TCF7_rank	19	9	0.9222222222222223	0.8782627865961201	fixed score, discovery patients
+CD8A_rank	19	9	0.35555555555555557	0.4009795272953168	fixed score, discovery patients
+memory_minus_exhausted	19	9	0.9111111111111112	0.8870731120731121	fixed score, discovery patients

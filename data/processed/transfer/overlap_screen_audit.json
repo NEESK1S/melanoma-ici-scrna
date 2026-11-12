@@ -1,0 +1,8 @@
+{
+  "method": "Cross-cohort Pearson correlation of fixed within-sample gene ranks (Spearman); top 5 pairs per cohort pair",
+  "flag_threshold": 0.995,
+  "flagged_pairs": 0,
+  "outcome_labels_used": false,
+  "exclusions_made": 0,
+  "limitation": "An expression screen cannot establish genetic identity or exclude repeat biopsies/patients; public cohort IDs are not globally unique."
+}

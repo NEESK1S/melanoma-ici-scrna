@@ -1,0 +1,8 @@
+{
+  "created_utc": "2026-11-12T03:04:06.259417+00:00",
+  "plan_sha256": "219ba8fbda9ccc8f78a89e656c9393264ed214792eb7970e1263576eb319b129",
+  "previous_plan_sha256": "1cb59d508f7783a327926087fd5b629c9a81253a28e35ffa04b893dd22c190ba",
+  "plan_version": "1.1",
+  "external_performance_inspected": false,
+  "reason": "Before fitting/scoring: CCL5 is absent from both the original Liu supplementary TPM matrix and the cBioPortal mirror. Use the same 17 available Ayers genes in every cohort, with negative CD276; no zero imputation. Not the full published 18-gene assay."
+}
