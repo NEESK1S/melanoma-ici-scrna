@@ -1,7 +1,7 @@
 # Single-cell immune states predicting immunotherapy response in melanoma
 
 **02-718 Computational Medicine, Fall 2026 · Group 8**
-Po-Kuan (Jimmy) Lee (jimmylee), Ziyi Huang (ziyihuan)
+Po-Kuan (Jimmy) Lee (jimmylee), Ziyi (Ivy) Huang (ziyihuan)
 
 **Question.** Do pretreatment immune-cell states, measured by single-cell RNA-seq, predict
 checkpoint-inhibitor response in melanoma better than the Ayers T-cell-inflamed score?
