@@ -30,6 +30,12 @@ cohorts:
     suppl_url: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE91nnn/GSE91061/suppl/
     assay: bulk RNA-seq; nivolumab
     published_n: "51 pretreatment samples"
+    # Entrez ID -> symbol for the scored genes only (verified against rest.genenames.org, 2026-11-16).
+    # Used when Human.GRCh38.p13.annot.tsv.gz is not available; other genes keep their Entrez ID.
+    riaz_entrez_map: {4050: LTB, 1236: CCR7, 399665: FAM102A, 23112: TNRC6B, 2999: GZMH, 6932: TCF7,
+      6352: CCL5, 939: CD27, 29126: CD274, 80381: CD276, 925: CD8A, 1240: CMKLR1, 4283: CXCL9,
+      10663: CXCR6, 3117: HLA-DQA1, 3123: HLA-DRB1, 3133: HLA-E, 3620: IDO1, 3902: LAG3, 4818: NKG7,
+      80380: PDCD1LG2, 5699: PSMB10, 6772: STAT1, 201633: TIGIT}
   gide:
     role: validation
     accession: PRJEB23709
@@ -95,6 +101,10 @@ signature:
 # ---- Steps 6-7: external validation in bulk cohorts --------------------------
 # Fixed BEFORE any bulk cohort was scored. Same definition as the discovery data
 # (Sade-Feldman: responders = CR/PR; non-responders = SD/PD).
+prereg_riaz:            # docs/PREREG_RIAZ.md - locked before Riaz was scored
+  up: [LTB, CCR7]
+  down: []
+  success_ci_low_above: 0.5
 validation:
   responders: [CR, PR]
   non_responders: [SD, PD]

@@ -40,3 +40,16 @@ a two-gene "memory-like T cell" score is higher in responders than in non-respon
 - Changing genes, weights, labels, pooling or the threshold after seeing Riaz.
 - Reporting a subgroup as the main result if the primary test fails.
 - If H1 fails, the conclusion is "LTB+CCR7 did not replicate in Riaz", whatever the secondary analyses show.
+
+## Amendment 1 — 2026-11-16, before any Riaz score was computed
+Data-handling changes only; the hypothesis, genes, labels, metric and success criterion are unchanged.
+1. **Gene mapping.** The full NCBI annotation table could not be fetched from the analysis workspace.
+   Only the genes that are actually scored (H1, the frozen signature and the baselines; 24 genes) are
+   mapped from Entrez ID to symbol, using a fixed table in `config/config.yaml` (`riaz_entrez_map`) that was
+   checked against the HGNC REST service (FAM102A's current official symbol is EEIG1, Entrez 399665).
+   All other genes stay in the matrix under their Entrez ID, so the within-sample rank background is the
+   full transcriptome, as for the other cohorts.
+2. **Survival coding bug fixed.** In `bms038_clinical_data.csv`, `OS_SOR = 1` means censored (alive).
+   The authors' code uses `!OS_SOR` as the death event, so death = `1 - OS_SOR`. The earlier loader
+   had this reversed; it is fixed before scoring.
+3. Riaz reports CR and PR pooled as `PRCR`; this counts as responder, consistent with the main definition.

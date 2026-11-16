@@ -91,19 +91,28 @@ def load_hugo(raw: Path):
     return (expr, lab), None
 
 
-def load_riaz(raw: Path):
+def load_riaz(raw: Path, entrez_map: dict | None = None):
     fpkm_f = sorted(raw.glob("*hg19KnownGene.fpkm.csv.gz"))
     clin_f = raw / "bms038_clinical_data.csv"
     annot = sorted(raw.glob("Human.GRCh38*annot*.tsv*"))
     if not fpkm_f or not clin_f.exists():
         return None, "needs GSE91061_*fpkm.csv.gz and bms038_clinical_data.csv"
-    if not annot:
-        return None, "needs Human.GRCh38.p13.annot.tsv.gz (Entrez ID -> gene symbol)"
     fpkm = pd.read_csv(fpkm_f[0], index_col=0)
-    ann = pd.read_csv(annot[0], sep="\t", usecols=["GeneID", "Symbol"], dtype={"GeneID": str})
-    sym = dict(zip(ann["GeneID"], ann["Symbol"]))
-    mapped = fpkm.index.astype(str).map(sym)
-    log.info("riaz: %d of %d Entrez IDs mapped to symbols", pd.notna(mapped).sum(), len(mapped))
+    ids = fpkm.index.astype(str)
+    if annot:
+        ann = pd.read_csv(annot[0], sep="\t", usecols=["GeneID", "Symbol"], dtype={"GeneID": str})
+        sym = dict(zip(ann["GeneID"], ann["Symbol"]))
+        mapped = ids.map(sym)
+        log.info("riaz: %d of %d Entrez IDs mapped to symbols (NCBI table)", pd.notna(mapped).sum(), len(mapped))
+    elif entrez_map:
+        # Scored genes get symbols from the verified config table; every other gene keeps its Entrez ID
+        # so the within-sample rank background is still the whole transcriptome (PREREG amendment 1).
+        sym = {str(k): v for k, v in entrez_map.items()}
+        mapped = pd.Index([sym.get(i, f"ENTREZ_{i}") for i in ids])
+        log.info("riaz: %d scored genes mapped via config table; %d genes kept as Entrez IDs",
+                 sum(i in sym for i in ids), len(ids) - sum(i in sym for i in ids))
+    else:
+        return None, "needs Human.GRCh38.p13.annot.tsv.gz or validation riaz_entrez_map in config"
     fpkm.index = mapped
     pre_cols = [c for c in fpkm.columns if re.match(r"^Pt\d+_Pre", c)]
     s2p = {c: c.split("_")[0] for c in pre_cols}
@@ -117,7 +126,8 @@ def load_riaz(raw: Path):
                                          "NIV3-PROG": "nivolumab, after ipilimumab progression"}),
         "sex": np.nan, "age": np.nan,
         "os_days": pd.to_numeric(clin["OS"], errors="coerce"),
-        "os_event": pd.to_numeric(clin["OS_SOR"], errors="coerce")})
+        # OS_SOR = 1 means censored (authors' code uses !OS_SOR as the death event)
+        "os_event": 1 - pd.to_numeric(clin["OS_SOR"], errors="coerce")})
     return (expr[lab["patient"]], lab), None
 
 
@@ -178,7 +188,8 @@ def main() -> int:
     out.mkdir(parents=True, exist_ok=True)
     all_labels, status = [], []
     for name, loader in LOADERS.items():
-        res, why = loader(raw / name)
+        res, why = (loader(raw / name, cfg["cohorts"]["riaz"].get("riaz_entrez_map")) if name == "riaz"
+                    else loader(raw / name))
         if res is None:
             log.warning("%s: skipped - %s", name, why)
             status.append({"cohort": name, "status": "skipped", "reason": why})
