@@ -1,16 +1,16 @@
-cohort	gene	discovery_direction	selection_freq	AUROC_single_gene	agrees_with_discovery
-gide	LTB	up_in_R	0.530	0.768	True
-gide	FAM102A	up_in_R	0.430	0.380	False
-gide	GZMH	down_in_R	0.390	0.715	False
-gide	TNRC6B	up_in_R	0.380	0.505	True
-gide	CCR7	up_in_R	0.370	0.775	True
-hugo	LTB	up_in_R	0.530	0.571	True
-hugo	FAM102A	up_in_R	0.430	0.708	True
-hugo	GZMH	down_in_R	0.390	0.506	False
-hugo	TNRC6B	up_in_R	0.380	0.512	True
-hugo	CCR7	up_in_R	0.370	0.613	True
-liu	LTB	up_in_R	0.530	0.589	True
-liu	FAM102A	up_in_R	0.430	0.499	False
-liu	GZMH	down_in_R	0.390	0.534	False
-liu	TNRC6B	up_in_R	0.380	0.346	False
-liu	CCR7	up_in_R	0.370	0.615	True
+cohort	gene	discovery_direction	selection_freq	AUROC_single_gene	CI_low	CI_high	CI_excludes_0.5
+gide	LTB	up_in_R	0.530	0.768	0.608	0.904	True
+gide	FAM102A	up_in_R	0.430	0.380	0.215	0.569	False
+gide	GZMH	down_in_R	0.390	0.715	0.548	0.861	True
+gide	TNRC6B	up_in_R	0.380	0.505	0.328	0.682	False
+gide	CCR7	up_in_R	0.370	0.775	0.617	0.911	True
+hugo	LTB	up_in_R	0.530	0.571	0.333	0.786	False
+hugo	FAM102A	up_in_R	0.430	0.708	0.488	0.881	False
+hugo	GZMH	down_in_R	0.390	0.506	0.262	0.732	False
+hugo	TNRC6B	up_in_R	0.380	0.512	0.292	0.744	False
+hugo	CCR7	up_in_R	0.370	0.613	0.357	0.833	False
+liu	LTB	up_in_R	0.530	0.589	0.482	0.693	False
+liu	FAM102A	up_in_R	0.430	0.499	0.386	0.608	False
+liu	GZMH	down_in_R	0.390	0.534	0.422	0.648	False
+liu	TNRC6B	up_in_R	0.380	0.346	0.246	0.447	True
+liu	CCR7	up_in_R	0.370	0.615	0.506	0.717	True

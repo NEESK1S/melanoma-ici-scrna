@@ -38,6 +38,10 @@ def score_cohort(expr: pd.DataFrame, sig: pd.DataFrame, cfg: dict) -> pd.DataFra
     up = sig.loc[sig.direction == "up_in_R", "gene"].tolist()
     down = sig.loc[sig.direction == "down_in_R", "gene"].tolist()
     ayers = [g for g in cfg["baselines"]["ayers_tcell_inflamed"] if g in X.columns]
+    missing = sorted(set(cfg["baselines"]["ayers_tcell_inflamed"]) - set(ayers))
+    if missing:
+        log.warning("Ayers profile: %d of %d genes present; missing %s", len(ayers),
+                    len(cfg["baselines"]["ayers_tcell_inflamed"]), missing)
     return pd.DataFrame({"Signature (rank score)": rank_score(X, up, down),
                          "Ayers T-cell-inflamed": rank_score(X, ayers, []),
                          "CD8A": rank_score(X, ["CD8A"], []), "TCF7": rank_score(X, ["TCF7"], [])})
@@ -131,11 +135,38 @@ def main() -> int:
     scores = pd.concat(all_scores)
     scores.to_csv(tabs / "external_scores.tsv", sep="\t", float_format="%.4f")
     met = pd.DataFrame(metric_rows)
-    # pooled across cohorts (scores are within-sample, so they are on a shared scale); bootstrap within cohorts
+    # Combined across cohorts: cohort-STRATIFIED AUROC (each cohort's AUROC weighted by its number of
+    # responder x non-responder pairs). Raw pooling would mix between-cohort score offsets (different
+    # platforms and units) with real discrimination. Bootstrap resamples patients within cohort x class.
     if len(cohorts) > 1:
-        y_all = (scores["response"] == "R").astype(int).to_numpy()
-        for r in metrics_for(y_all, scores, v["n_bootstrap_ci"], seed):
-            met = pd.concat([met, pd.DataFrame([{"cohort": "pooled", "analysis": "pooled (secondary)", **r}])])
+        rng = np.random.default_rng(seed)
+        def strat_auc(df, k):
+            num = den = 0.0
+            for _, g in df.groupby("cohort"):
+                yy = (g["response"] == "R").astype(int)
+                if yy.nunique() < 2:
+                    continue
+                w = yy.sum() * (1 - yy).sum()
+                num += w * roc_auc_score(yy, g[k]); den += w
+            return num / den
+        groups = [g.index.to_numpy() for _, g in scores.reset_index().groupby(["cohort", "response"])]
+        flat = scores.reset_index(drop=True)
+        boots = {k: [] for k in METHODS}
+        for _ in range(v["n_bootstrap_ci"]):
+            idx = np.concatenate([rng.choice(gi, len(gi)) for gi in groups])
+            b = flat.iloc[idx]
+            for k in METHODS:
+                boots[k].append(strat_auc(b, k))
+        diffs = {k: np.array(boots[k]) - np.array(boots["Ayers T-cell-inflamed"]) for k in METHODS}
+        y_all = (flat["response"] == "R").astype(int)
+        for k in METHODS:
+            lo, hi = np.percentile(boots[k], [2.5, 97.5])
+            dlo, dhi = np.percentile(diffs[k], [2.5, 97.5])
+            met = pd.concat([met, pd.DataFrame([{
+                "cohort": "combined", "analysis": "cohort-stratified AUROC (secondary)", "method": k,
+                "n": len(flat), "R": int(y_all.sum()), "NR": int((1 - y_all).sum()),
+                "AUROC": strat_auc(flat, k), "CI_low": lo, "CI_high": hi,
+                "diff_vs_Ayers_CI": f"[{dlo:.2f}, {dhi:.2f}]" if k != "Ayers T-cell-inflamed" else ""}])])
     met.to_csv(tabs / "external_metrics.tsv", sep="\t", index=False, float_format="%.3f")
     pd.DataFrame(sens_rows).to_csv(tabs / "external_metrics_sd_excluded.tsv", sep="\t", index=False, float_format="%.3f")
     pd.DataFrame(sat_rows).to_csv(tabs / "external_saturation.tsv", sep="\t", index=False, float_format="%.3f")

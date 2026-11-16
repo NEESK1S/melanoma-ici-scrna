@@ -59,18 +59,29 @@ def load_hugo(raw: Path):
     fpkm.columns = [c.replace(".baseline", "") for c in fpkm.columns]
     with gzip.open(sm[0], "rt") as fh:
         rows = [l.rstrip("\n").split("\t") for l in fh if l.startswith("!Sample_")]
-    meta = {}
+    titles = next([v.strip('"') for v in r[1:]] for r in rows if r[0] == "!Sample_title")
+    # Each characteristics row can mix keys across samples (e.g. "nras: ..." vs "braf: ..."),
+    # so parse every cell as "key: value" and build one dictionary per sample.
+    per_sample = [{} for _ in titles]
     for r in rows:
-        key, vals = r[0], [v.strip('"') for v in r[1:]]
-        if key == "!Sample_title":
-            meta["sample"] = vals
-        elif key == "!Sample_characteristics_ch1" and ":" in vals[0]:
-            meta[vals[0].split(":")[0].strip()] = [v.split(":", 1)[1].strip() if ":" in v else None for v in vals]
-    m = pd.DataFrame(meta)
+        if r[0] != "!Sample_characteristics_ch1":
+            continue
+        for i, cell in enumerate(r[1:]):
+            cell = cell.strip('"')
+            if ":" in cell:
+                k, val = cell.split(":", 1)
+                per_sample[i][k.strip()] = val.strip()
+    m = pd.DataFrame(per_sample)
+    m["sample"] = titles
+    if "biopsy time" in m:
+        dropped = m.loc[m["biopsy time"] != "pre-treatment", "sample"].tolist()
+        if dropped:
+            log.info("hugo: dropping non-pretreatment biopsies %s", dropped)
+        m = m[m["biopsy time"] == "pre-treatment"]
     m["patient"] = m["sample"].str.replace(r"[AB]$", "", regex=True)
     lab = pd.DataFrame({
         "sample": m["sample"], "patient": m["patient"], "recist": m["anti-pd-1 response"].map(to_recist),
-        "treatment": "anti-PD-1", "sex": m.get("gender"), "age": pd.to_numeric(m.get("age (yrs)"), errors="coerce"),
+        "treatment": m.get("treatment", "anti-PD-1"), "sex": m.get("gender"), "age": pd.to_numeric(m.get("age (yrs)"), errors="coerce"),
         "os_days": pd.to_numeric(m.get("overall survival (days)"), errors="coerce"),
         "os_event": m.get("vital status").map({"Dead": 1, "Alive": 0})})
     missing = set(lab["sample"]) - set(fpkm.columns)

@@ -14,6 +14,7 @@ import pandas as pd
 from sklearn.metrics import roc_auc_score
 
 from common import get_logger, load_config
+from signature_core import stratified_bootstrap_auc
 
 log = get_logger("07b_exploratory")
 
@@ -30,12 +31,15 @@ def main() -> int:
         l = lab[lab.cohort == c].set_index("patient").loc[e.columns]
         y = (l.response == "R").astype(int)
         pct = e.rank(axis=0, pct=True)
+        genes = [g for g in sig.gene if g in e.index]
+        ci, _ = stratified_bootstrap_auc(y.to_numpy(), {g: pct.loc[g].to_numpy() for g in genes},
+                                         cfg["validation"]["n_bootstrap_ci"], cfg["seed"])
         for g, d, f in zip(sig.gene, sig.direction, sig.selection_freq):
-            if g in e.index:
+            if g in genes:
                 a = roc_auc_score(y, pct.loc[g])
                 rows.append({"cohort": c, "gene": g, "discovery_direction": d, "selection_freq": f,
-                             "AUROC_single_gene": a,
-                             "agrees_with_discovery": (a > 0.5) == (d == "up_in_R")})
+                             "AUROC_single_gene": a, "CI_low": ci[g][0], "CI_high": ci[g][1],
+                             "CI_excludes_0.5": bool(ci[g][0] > 0.5 or ci[g][1] < 0.5)})
     out = pd.DataFrame(rows)
     out.to_csv(tabs / "external_gene_diagnostics.tsv", sep="\t", index=False, float_format="%.3f")
     log.info("EXPLORATORY single-gene AUROC (>0.5 = higher in responders):\n%s",

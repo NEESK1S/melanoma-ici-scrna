@@ -11,7 +11,7 @@ liu	primary (R = CR/PR vs NR = SD/PD)	Signature (rank score)	118	47	71	0.505	0.3
 liu	primary (R = CR/PR vs NR = SD/PD)	Ayers T-cell-inflamed	118	47	71	0.541	0.425	0.652	0.484	0.398		[-0.12, 0.12]	0.532	0.521	0.424	0.627
 liu	primary (R = CR/PR vs NR = SD/PD)	CD8A	118	47	71	0.509	0.395	0.619	0.446	0.398	[-0.09, 0.02]	[-0.15, 0.09]	0.468	0.479	0.373	0.576
 liu	primary (R = CR/PR vs NR = SD/PD)	TCF7	118	47	71	0.540	0.429	0.645	0.501	0.398	[-0.12, 0.12]		0.489	0.493	0.390	0.593
-pooled	pooled (secondary)	Signature (rank score)	185	80	105	0.489	0.403	0.573	0.425	0.432	[-0.26, 0.01]	[-0.15, 0.07]	0.500	0.505	0.435	0.570
-pooled	pooled (secondary)	Ayers T-cell-inflamed	185	80	105	0.609	0.526	0.688	0.520	0.432		[-0.03, 0.18]	0.588	0.571	0.511	0.645
-pooled	pooled (secondary)	CD8A	185	80	105	0.603	0.520	0.684	0.531	0.432	[-0.06, 0.05]	[-0.02, 0.16]	0.575	0.562	0.500	0.634
-pooled	pooled (secondary)	TCF7	185	80	105	0.532	0.450	0.612	0.526	0.432	[-0.18, 0.03]		0.487	0.495	0.424	0.559
+combined	cohort-stratified AUROC (secondary)	Signature (rank score)	185	80	105	0.501	0.409	0.593			[-0.21, 0.08]					
+combined	cohort-stratified AUROC (secondary)	Ayers T-cell-inflamed	185	80	105	0.570	0.476	0.666								
+combined	cohort-stratified AUROC (secondary)	CD8A	185	80	105	0.543	0.447	0.637			[-0.07, 0.02]					
+combined	cohort-stratified AUROC (secondary)	TCF7	185	80	105	0.542	0.448	0.639			[-0.14, 0.08]					
