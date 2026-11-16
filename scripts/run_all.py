@@ -14,7 +14,11 @@ STEPS = ["00_download.py", "01_sc_qc_integrate.py", "02_sc_annotate.py", "03_ass
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--from", dest="start", type=int, default=0, help="first step number to run (index into the step list; 0 = download)")
+ap.add_argument("--single-cell-only", action="store_true",
+                help="stop after the discovery steps (used by the synthetic fixture test, which has no bulk data)")
 args = ap.parse_args()
+if args.single_cell_only:
+    STEPS = STEPS[:STEPS.index("checkin_summary.py") + 1]
 
 for script in STEPS[args.start:]:
     print(f"\n=== {script} ===", flush=True)

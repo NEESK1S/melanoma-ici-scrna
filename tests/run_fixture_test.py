@@ -19,7 +19,7 @@ env = dict(os.environ, MELANOMA_CONFIG=str(ROOT / "tests/fixture/config.yaml"))
 for variant in ([], ["--no-sample-line"]):
     print(f"\n### fixture {'without' if variant else 'with'} per-cell biopsy line", flush=True)
     subprocess.check_call([sys.executable, str(ROOT / "tests/make_fixture.py"), *variant])
-    subprocess.check_call([sys.executable, str(ROOT / "scripts/run_all.py"), "--from", "1"], env=env)
+    subprocess.check_call([sys.executable, str(ROOT / "scripts/run_all.py"), "--from", "1", "--single-cell-only"], env=env)
     res = pd.read_csv(ROOT / "tests/fixture/tables/state_association_pre.tsv", sep="\t").set_index("cell_state")
     q = res.loc["memory_like_share_of_CD8", "q_BH"]
     assert res.loc["memory_like_share_of_CD8", "median_R"] > res.loc["memory_like_share_of_CD8", "median_NR"]
