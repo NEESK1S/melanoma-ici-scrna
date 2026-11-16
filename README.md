@@ -10,9 +10,13 @@ We discover response-associated immune states in scRNA-seq (Sade-Feldman 2018, G
 compress them into a frozen 5–20-gene signature, and test it once on four independent bulk
 RNA-seq cohorts (Hugo, Riaz, Gide, Liu) against the Ayers profile, CD8A and TCF7.
 
-## Mid-project check-in (Nov 2026)
+## Project status (Nov 16, 2026)
 
-Steps 0–3 have run on the real data. Next: the gene signature (step 4) and validation on bulk cohorts (steps 5–7).
+Modelling and validation (steps 0–8) are complete and frozen. **Headline:** the single-cell signature
+reproduces the published biology and scores AUROC 0.80 in cross-validation, but shows **no evidence of
+transfer** to four bulk cohorts (0.50 [0.42–0.59], 236 patients). A pre-registered LTB + CCR7 follow-up
+on the untouched Riaz cohort pointed the right way (0.64 [0.42–0.83]) but was not significant.
+Interpretation guide: [`docs/HANDOFF_FOR_IVY.md`](docs/HANDOFF_FOR_IVY.md).
 
 ### Why this project
 
@@ -32,8 +36,10 @@ Steps 0–3 have run on the real data. Next: the gene signature (step 4) and val
 | Cohort | Role | What it is | Status |
 |---|---|---|---|
 | Sade-Feldman 2018 ([GSE120575](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE120575)) | Discovery | scRNA-seq: 16,291 immune cells, 48 biopsies, 32 patients | Processed |
-| Hugo 2016 ([GSE78220](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE78220)) | Validation | Bulk RNA-seq: 28 tumours | Downloaded |
-| Riaz 2017, Gide 2019, Liu 2019 | Validation | Bulk RNA-seq | To download |
+| Hugo 2016 ([GSE78220](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE78220)) | Validation | Bulk RNA-seq, anti-PD-1: 26 pretreatment patients | Scored |
+| Riaz 2017 ([GSE91061](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE91061)) | Validation (pre-registered test) | Bulk RNA-seq, nivolumab: 51 patients | Scored |
+| Gide 2019 (PRJEB23709, processed counts) | Validation | Bulk RNA-seq, anti-PD-1 monotherapy: 41 patients | Scored |
+| Liu 2019 (Nat Med supplement) | Validation | Bulk RNA-seq, anti-PD-1: 118 patients | Scored |
 
 The analysis uses the **19 pretreatment biopsies: 9 responders, 10 non-responders.**
 Data-quality fixes (stray metadata rows, enriched-sort cells, CD8 T cells mislabelled as NK) are in
@@ -53,9 +59,12 @@ The pipeline runs in one command (`python scripts/run_all.py`); each step is a s
 | 3b. Pre-specified predictor AUROCs on the discovery set (no fitting) | `scripts/03b_prespecified_auroc.py` | done |
 | 4. Signature: L1 logistic regression, nested leave-one-patient-out CV, permutation test | `scripts/04_signature.py` | done |
 | 4b. Sensitivity: wider C grid | `scripts/04b_sensitivity_C.py` | done |
-| 5. Gide FASTQ → FastQC → Salmon → tximport | `05_bulk_quant.smk` | planned |
-| 6. Harmonize the four bulk cohorts | `06_bulk_harmonize.py` | planned |
-| 7. Score bulk cohorts; AUROC/AUPRC + bootstrap CIs, DeLong vs baselines | `07_score_evaluate.R` | planned |
+| 4c. Calibration of out-of-fold probabilities | `scripts/04c_calibration.py` | done |
+| 5. Gide FASTQ → Salmon re-quantification | `05_bulk_quant.smk` | dropped (authors' processed counts used) |
+| 6. Harmonize the four bulk cohorts (pretreatment, one row per patient, fixed R/NR rule) | `scripts/06_bulk_harmonize.py` | done |
+| 7. Score the frozen signature once; AUROC/AUPRC, bootstrap CIs, paired difference vs baselines, survival | `scripts/07_score_evaluate.py` | done |
+| 7b. Exploratory single-gene diagnostics | `scripts/07b_exploratory_gene_diagnostics.py` | done |
+| 8. Pre-registered LTB + CCR7 test on Riaz ([`PREREG_RIAZ.md`](docs/PREREG_RIAZ.md)) | `scripts/08_riaz_prereg.py` | done |
 
 ### 3. Results
 
@@ -91,12 +100,30 @@ stability threshold. Full write-up: [`docs/STEP4_RESULTS.md`](docs/STEP4_RESULTS
 
 <img src="results/figures/fig4_loocv_evaluation.png" alt="Step 4 cross-validated evaluation">
 
+**e. Steps 6–7 – external validation (frozen signature, no refitting).** Full write-up: [`docs/STEP7_RESULTS.md`](docs/STEP7_RESULTS.md).
+
+| Cohort (n) | Signature | Ayers | CD8A |
+|---|---|---|---|
+| Hugo (26) | 0.58 [0.35–0.80] | 0.47 | 0.53 |
+| Riaz (51) | 0.53 [0.30–0.73] | 0.65 | 0.67 |
+| Gide (41) | 0.44 [0.26–0.61] | 0.84 | 0.82 |
+| Liu (118) | 0.50 [0.39–0.61] | 0.54 | 0.51 |
+| Combined, cohort-stratified (236) | **0.50 [0.42–0.59]** | 0.58 | 0.55 |
+
+<img src="results/figures/fig8_external_forest.png" width="520" alt="External validation forest plot">
+
+**f. Step 8 – pre-registered test.** LTB and CCR7 were the only signature genes consistent across cohorts.
+That post-hoc idea was committed before Riaz was scored, then tested once: AUROC 0.64 [0.42–0.83];
+the success criterion (CI above 0.5) was **not met** (10 responders).
+
+<img src="results/figures/fig10_riaz_prereg.png" alt="Riaz pre-registered test">
+
 ### 4. Next steps
 
 1. ~~Fit and freeze a 5–20-gene signature~~ (done, see d.)
-2. Download and combine the bulk cohorts (Riaz, Gide, Liu; Hugo is ready).
-3. Score the frozen signature once on each cohort; AUROC/AUPRC with bootstrap CIs vs Ayers, CD8A and TCF7.
-4. Freeze results by Nov 23.
+2. ~~Harmonize and score the four bulk cohorts~~ (done, see e.)
+3. ~~Pre-registered follow-up on Riaz~~ (done, see f.)
+4. Interpretation and figures for the report (Ivy) → presentation Dec 1/3, report Dec 12.
 
 ### 5. Questions for the TAs
 
@@ -113,7 +140,7 @@ stability threshold. Full write-up: [`docs/STEP4_RESULTS.md`](docs/STEP4_RESULTS
 conda env create -f envs/environment.yml
 conda activate melanoma-ici
 
-python scripts/run_all.py          # download + steps 1-3 + check-in summary (~20-40 min, needs ~8 GB RAM)
+python scripts/run_all.py          # all steps 0-8 (~40-60 min, needs ~8 GB RAM)
 # or, with Snakemake:
 snakemake --cores 4
 ```

@@ -14,3 +14,8 @@ liu	FAM102A	up_in_R	0.430	0.499	0.386	0.608	False
 liu	GZMH	down_in_R	0.390	0.534	0.422	0.648	False
 liu	TNRC6B	up_in_R	0.380	0.346	0.246	0.447	True
 liu	CCR7	up_in_R	0.370	0.615	0.506	0.717	True
+riaz	LTB	up_in_R	0.530	0.588	0.351	0.802	False
+riaz	FAM102A	up_in_R	0.430	0.529	0.344	0.722	False
+riaz	GZMH	down_in_R	0.390	0.573	0.351	0.788	False
+riaz	TNRC6B	up_in_R	0.380	0.612	0.395	0.802	False
+riaz	CCR7	up_in_R	0.370	0.676	0.466	0.854	False

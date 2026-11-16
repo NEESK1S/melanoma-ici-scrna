@@ -41,7 +41,7 @@ def main() -> None:
     set_seed(seed)
     pr, nb = cfg["prereg_riaz"], cfg["validation"]["n_bootstrap_ci"]
     bulk = cfg["paths"]["processed"] / "bulk"
-    tabs, figs = cfg["paths"]["results"] / "tables", cfg["paths"]["results"] / "figures"
+    tabs, figs = cfg["paths"]["tables"], cfg["paths"]["figures"]
     labels = pd.read_csv(bulk / "bulk_labels.tsv", sep="\t")
 
     def h1(cohort):

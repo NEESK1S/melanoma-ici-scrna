@@ -1,5 +1,5 @@
-cohort	status	patients	genes	R	NR	SD_in_NR	reason
-hugo	ready	26.0	25268.0	14.0	12.0	0.0	
-riaz	skipped						needs Human.GRCh38.p13.annot.tsv.gz (Entrez ID -> gene symbol)
-gide	ready	41.0	22298.0	19.0	22.0	6.0	
-liu	ready	118.0	20848.0	47.0	71.0	16.0	
+cohort	status	patients	genes	R	NR	SD_in_NR
+hugo	ready	26	25268	14	12	0
+riaz	ready	51	22187	10	41	16
+gide	ready	41	22298	19	22	6
+liu	ready	118	20848	47	71	16

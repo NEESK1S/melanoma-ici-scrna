@@ -1,4 +1,5 @@
 cohort	n	events	logrank_p	HR_per_SD	HR_CI_low	HR_CI_high	cox_p
 hugo	25	11	0.336	0.799	0.429	1.49	0.481
+riaz	51	34	0.743	1.09	0.757	1.57	0.646
 gide	41	24	0.473	1.16	0.754	1.78	0.502
 liu	118	60	0.262	0.9	0.708	1.15	0.392

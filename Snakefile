@@ -8,6 +8,9 @@ rule all:
     input:
         f"{TAB}/signature_frozen.tsv",
         "docs/CHECKIN.md",
+        f"{TAB}/calibration.tsv",
+        f"{TAB}/external_metrics.tsv",
+        f"{TAB}/riaz_prereg_primary.tsv",
 
 rule download:
     output: directory(RAW)
@@ -42,3 +45,22 @@ rule checkin:
     input: f"{TAB}/prelim_auroc_pre.tsv", f"{TAB}/signature_frozen.tsv"
     output: "docs/CHECKIN.md", f"{TAB}/data_summary.tsv"
     shell: "python scripts/checkin_summary.py"
+
+rule calibration:
+    input: f"{TAB}/loocv_predictions.tsv"
+    output: f"{TAB}/calibration.tsv"
+    shell: "python scripts/04c_calibration.py"
+
+rule bulk_harmonize:
+    output: "data/processed/bulk/bulk_labels.tsv"
+    shell: "python scripts/06_bulk_harmonize.py"
+
+rule external_validation:
+    input: f"{TAB}/signature_frozen.tsv", "data/processed/bulk/bulk_labels.tsv"
+    output: f"{TAB}/external_metrics.tsv", f"{TAB}/external_gene_diagnostics.tsv"
+    shell: "python scripts/07_score_evaluate.py && python scripts/07b_exploratory_gene_diagnostics.py"
+
+rule riaz_prereg:
+    input: "data/processed/bulk/bulk_labels.tsv", "docs/PREREG_RIAZ.md"
+    output: f"{TAB}/riaz_prereg_primary.tsv"
+    shell: "python scripts/08_riaz_prereg.py"
