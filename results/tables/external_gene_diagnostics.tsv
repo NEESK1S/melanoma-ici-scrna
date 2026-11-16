@@ -1,0 +1,16 @@
+cohort	gene	discovery_direction	selection_freq	AUROC_single_gene	agrees_with_discovery
+gide	LTB	up_in_R	0.530	0.768	True
+gide	FAM102A	up_in_R	0.430	0.380	False
+gide	GZMH	down_in_R	0.390	0.715	False
+gide	TNRC6B	up_in_R	0.380	0.505	True
+gide	CCR7	up_in_R	0.370	0.775	True
+hugo	LTB	up_in_R	0.530	0.571	True
+hugo	FAM102A	up_in_R	0.430	0.708	True
+hugo	GZMH	down_in_R	0.390	0.506	False
+hugo	TNRC6B	up_in_R	0.380	0.512	True
+hugo	CCR7	up_in_R	0.370	0.613	True
+liu	LTB	up_in_R	0.530	0.589	True
+liu	FAM102A	up_in_R	0.430	0.499	False
+liu	GZMH	down_in_R	0.390	0.534	False
+liu	TNRC6B	up_in_R	0.380	0.346	False
+liu	CCR7	up_in_R	0.370	0.615	True

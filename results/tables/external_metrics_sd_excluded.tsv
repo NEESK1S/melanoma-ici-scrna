@@ -1,0 +1,9 @@
+cohort	analysis	method	n	R	NR	AUROC	CI_low	CI_high	AUPRC	prevalence	diff_vs_Ayers_CI	diff_vs_TCF7_CI	sens_at_median	spec_at_median	PPV_at_median	NPV_at_median
+gide	stable disease excluded	Signature (rank score)	35	19	16	0.444	0.240	0.648	0.507	0.543	[-0.65, -0.05]	[-0.35, 0.00]	0.421	0.438	0.471	0.389
+gide	stable disease excluded	Ayers T-cell-inflamed	35	19	16	0.799	0.625	0.944	0.774	0.543		[-0.05, 0.43]	0.684	0.750	0.765	0.667
+gide	stable disease excluded	CD8A	35	19	16	0.780	0.605	0.928	0.779	0.543	[-0.11, 0.05]	[-0.06, 0.39]	0.737	0.812	0.824	0.722
+gide	stable disease excluded	TCF7	35	19	16	0.612	0.421	0.799	0.658	0.543	[-0.43, 0.05]		0.579	0.625	0.647	0.556
+liu	stable disease excluded	Signature (rank score)	102	47	55	0.520	0.407	0.634	0.508	0.461	[-0.22, 0.12]	[-0.21, 0.09]	0.489	0.491	0.451	0.529
+liu	stable disease excluded	Ayers T-cell-inflamed	102	47	55	0.579	0.467	0.692	0.585	0.461		[-0.14, 0.14]	0.574	0.564	0.529	0.608
+liu	stable disease excluded	CD8A	102	47	55	0.544	0.433	0.650	0.539	0.461	[-0.09, 0.02]	[-0.16, 0.10]	0.511	0.509	0.471	0.549
+liu	stable disease excluded	TCF7	102	47	55	0.577	0.463	0.689	0.585	0.461	[-0.14, 0.14]		0.511	0.509	0.471	0.549

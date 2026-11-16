@@ -92,6 +92,17 @@ signature:
   n_permutations: 100            # label-shuffle null for the cross-validated AUROC (p resolves to 0.01)
   n_bootstrap_ci: 2000
 
+# ---- Steps 6-7: external validation in bulk cohorts --------------------------
+# Fixed BEFORE any bulk cohort was scored. Same definition as the discovery data
+# (Sade-Feldman: responders = CR/PR; non-responders = SD/PD).
+validation:
+  responders: [CR, PR]
+  non_responders: [SD, PD]
+  sensitivity_exclude_sd: true      # also report results with stable disease removed
+  one_row_per_patient: true         # replicate pretreatment biopsies of a patient are averaged
+  n_bootstrap_ci: 2000
+  saturation_warn_percentile: 0.95  # warn if signature genes sit at the very top of every sample
+
 # ---- Baselines for steps 6-7 (not used yet) ---------------------------------
 baselines:
   ayers_tcell_inflamed: [CCL5, CD27, CD274, CD276, CD8A, CMKLR1, CXCL9, CXCR6,

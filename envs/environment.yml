@@ -15,5 +15,6 @@ dependencies:
   - openpyxl
   - pyyaml
   - tabulate
+  - lifelines
   - snakemake-minimal>=8
   # Steps 5-7 (later): salmon, fastqc, multiqc, and an R env with limma, tximport, singscore, pROC

@@ -1,0 +1,11 @@
+cohort	subgroup	n	R	NR	AUROC_signature
+hugo	sex = F	8	4	4	0.688
+hugo	sex = M	18	10	8	0.525
+gide	sex = F	15	9	6	0.296
+gide	sex = M	26	10	16	0.469
+gide	treatment = anti-PD-1 monotherapy (Nivolumab)	9	4	5	0.250
+gide	treatment = anti-PD-1 monotherapy (Pembrolizumab)	32	15	17	0.502
+liu	sex = F	49	19	30	0.625
+liu	sex = M	69	28	41	0.409
+liu	treatment = anti-PD-1, ipilimumab-naive	72	31	41	0.495
+liu	treatment = anti-PD-1, prior ipilimumab	46	16	30	0.500
