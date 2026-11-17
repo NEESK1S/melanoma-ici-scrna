@@ -104,13 +104,20 @@ def load_riaz(raw: Path, entrez_map: dict | None = None):
         sym = dict(zip(ann["GeneID"], ann["Symbol"]))
         mapped = ids.map(sym)
         log.info("riaz: %d of %d Entrez IDs mapped to symbols (NCBI table)", pd.notna(mapped).sum(), len(mapped))
-    elif entrez_map:
-        # Scored genes get symbols from the verified config table; every other gene keeps its Entrez ID
-        # so the within-sample rank background is still the whole transcriptome (PREREG amendment 1).
-        sym = {str(k): v for k, v in entrez_map.items()}
+    elif sorted(raw.glob("hgnc_complete_set*.txt")) or entrez_map:
+        # HGNC complete set (Jan 2017 snapshot, same era as the cohorts) maps Entrez -> symbol; the
+        # HGNC-verified config table is applied on top for the scored genes (they agree). Unmapped
+        # genes keep their Entrez ID so the within-sample rank background stays the whole
+        # transcriptome, exactly as in PREREG amendment 1.
+        sym = {}
+        hg = sorted(raw.glob("hgnc_complete_set*.txt"))
+        if hg:
+            h = pd.read_csv(hg[0], sep="\t", dtype=str, usecols=["symbol", "entrez_id"]).dropna()
+            sym.update(dict(zip(h["entrez_id"], h["symbol"])))
+        sym.update({str(k): v for k, v in (entrez_map or {}).items()})
         mapped = pd.Index([sym.get(i, f"ENTREZ_{i}") for i in ids])
-        log.info("riaz: %d scored genes mapped via config table; %d genes kept as Entrez IDs",
-                 sum(i in sym for i in ids), len(ids) - sum(i in sym for i in ids))
+        log.info("riaz: %d of %d Entrez IDs mapped to symbols (%s); rest kept as Entrez IDs",
+                 sum(i in sym for i in ids), len(ids), hg[0].name if hg else "config table only")
     else:
         return None, "needs Human.GRCh38.p13.annot.tsv.gz or validation riaz_entrez_map in config"
     fpkm.index = mapped

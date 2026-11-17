@@ -30,6 +30,8 @@ cohorts:
     suppl_url: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE91nnn/GSE91061/suppl/
     assay: bulk RNA-seq; nivolumab
     published_n: "51 pretreatment samples"
+    # Full Entrez -> symbol map: HGNC complete set, Jan 2017 snapshot, saved as data/raw/riaz/hgnc_complete_set_2017-01.txt
+    hgnc_url: https://raw.githubusercontent.com/dhimmel/hgnc/master/download/hgnc_complete_set.txt
     # Entrez ID -> symbol for the scored genes only (verified against rest.genenames.org, 2026-11-16).
     # Used when Human.GRCh38.p13.annot.tsv.gz is not available; other genes keep their Entrez ID.
     riaz_entrez_map: {4050: LTB, 1236: CCR7, 399665: FAM102A, 23112: TNRC6B, 2999: GZMH, 6932: TCF7,
