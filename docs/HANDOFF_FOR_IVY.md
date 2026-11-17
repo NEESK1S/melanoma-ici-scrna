@@ -13,7 +13,9 @@ Read `docs/STEP4_RESULTS.md` (model) and `docs/STEP7_RESULTS.md` (validation) fo
    and in Gide it was significantly worse than the published Ayers score.
 4. Only LTB and CCR7 pointed the right way everywhere; a pre-registered LTB + CCR7 test on the untouched
    Riaz cohort gave 0.64 [0.42–0.83]: the right direction, but not significant (only 10 responders).
-5. Conclusion: immune-cell *composition* signals found in sorted cells do not transfer directly to bulk tumour
+5. Models trained on bulk tumours themselves (leave-one-cohort-out) did no better than Ayers (LASSO 0.52,
+   ridge 0.58 vs 0.58), so cohorts disagree with each other regardless of the model.
+6. Conclusion: immune-cell *composition* signals found in sorted cells do not transfer directly to bulk tumour
    RNA-seq; the memory-like (LTB/CCR7) axis is the one part worth testing in larger cohorts.
 
 ## 2. Files you will use
@@ -30,6 +32,8 @@ Read `docs/STEP4_RESULTS.md` (model) and `docs/STEP7_RESULTS.md` (validation) fo
 | Survival | `fig9_external_survival.png`, `tables/external_survival.tsv` | Supplement |
 | Single genes (exploratory) | `tables/external_gene_diagnostics.tsv` | Discussion |
 | Pre-registered Riaz test | `fig10_riaz_prereg.png`, `tables/riaz_prereg_*.tsv`, `docs/PREREG_RIAZ.md` | Fig 5 |
+| Leave-one-cohort-out | `fig11_loco.png`, `tables/loco_metrics.tsv`, `loco_genes.tsv`, `docs/PREREG_LOCO.md` | Fig 6 |
+| Clean presentation versions of all of the above | `results/figures/presentation/P1-P8` | Slides |
 
 ## 3. What is validated vs optimistic vs exploratory
 
@@ -41,6 +45,7 @@ Read `docs/STEP4_RESULTS.md` (model) and `docs/STEP7_RESULTS.md` (validation) fo
 | LTB/CCR7 consistent | Exploratory, chosen after seeing data | "post-hoc observation" |
 | Riaz LTB+CCR7 0.64 | Pre-registered, not significant | "directionally consistent, not confirmed" |
 | Riaz ipi-progressed 0.82, survival HR 0.65 | Secondary, tiny n | mention only with caveats; never headline |
+| Bulk LOCO models ≈ Ayers | Planned before running, held-out by cohort | "no better than the published score" |
 
 Do **not** write "predicts response", "validated biomarker" or "LTB/CCR7 is a biomarker".
 
@@ -55,7 +60,9 @@ Do **not** write "predicts response", "validated biomarker" or "LTB/CCR7 is a bi
    lymphoid structures (B cells were also enriched in responders, q = 0.047). Link to the TLS literature.
 4. **Heterogeneity.** Ayers itself is 0.84 in Gide but ~0.5 in Hugo and Liu: response prediction depends on
    cohort, prior ipilimumab, biopsy site and response definition.
-5. **Clinical framing.** No operating point is usable (sens ≈ spec ≈ 0.5 at the median); what would be needed
+5. **What the bulk LASSO picked.** Melanocyte-lineage (DCT, BIRC7) and stromal (COL11A1, MMP9) genes, i.e.
+   tumour composition rather than immunity — a sign it learned cohort differences, not response biology.
+6. **Clinical framing.** No operating point is usable (sens ≈ spec ≈ 0.5 at the median); what would be needed
    before clinical use: larger single-cell discovery, purity/deconvolution adjustment, prospective cohort.
 
 ## 5. Course-checklist items already covered (cite in Methods)

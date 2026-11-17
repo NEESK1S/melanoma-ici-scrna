@@ -148,7 +148,7 @@ def main() -> None:
                "CD8A": "CD8A", "LOCO_L1": "Bulk model, LASSO (LOCO)", "LOCO_L2": "Bulk model, ridge (LOCO)"}
     cols = {"sc_signature": "#1f77b4", "Ayers": "#2ca02c", "CD8A": "#d62728", "LOCO_L1": "#9467bd", "LOCO_L2": "#8c564b"}
     order = ["sc_signature", "Ayers", "CD8A", "LOCO_L1", "LOCO_L2"]
-    fig, ax = plt.subplots(figsize=(9, 4.8))
+    fig, ax = plt.subplots(figsize=(9, 5.4))
     groups_x = COHORTS + ["combined"]
     w = 0.16
     for i, m in enumerate(order):
@@ -161,7 +161,11 @@ def main() -> None:
                   [f"{c.capitalize()}\n(n={int(met[(met.held_out == c)].n.iloc[0])})" for c in groups_x])
     ax.set(ylabel="AUROC on held-out cohort (95% CI)", ylim=(0, 1),
            title="Step 9 - leave-one-cohort-out: train on 3 bulk cohorts, test on the 4th")
-    ax.legend(fontsize=8, loc="lower left", ncol=2)
+    ax.legend(fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=3, frameon=False)
+    for i, c in enumerate(groups_x):  # flag the empty LASSO model (constant prediction -> AUROC 0.5 exactly)
+        if c != "combined" and not any(r["held_out"] == c for r in gene_rows):
+            ax.annotate("LASSO kept\n0 genes", (i + w, 0.5), xytext=(i + w, 0.25), fontsize=7,
+                        ha="center", arrowprops=dict(arrowstyle="->", lw=0.6))
     fig.tight_layout()
     fig.savefig(figs / "fig11_loco.png", dpi=200)
 

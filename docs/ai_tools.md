@@ -6,3 +6,5 @@ content and must cite the tools used. This log feeds the report's appendix.
 | Date | Tool | Used for | Reviewed by |
 |---|---|---|---|
 | 2026-11-07 | Claude (Anthropic) | Drafted repository structure, config, steps 0-3, check-in summary script and synthetic-fixture test | (team member) |
+| 2026-11-12 | Claude (Anthropic) | Step 4 signature code and write-up; independent review by a separate Claude agent | (team member) |
+| 2026-11-16 | Claude (Anthropic) | Steps 6-9 (bulk harmonisation, external validation, pre-registrations, leave-one-cohort-out), presentation figures, README and summary docs; independent review of steps 6-7 by a separate Claude agent | (team member) |

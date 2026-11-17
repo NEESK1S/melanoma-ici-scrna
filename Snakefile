@@ -11,6 +11,8 @@ rule all:
         f"{TAB}/calibration.tsv",
         f"{TAB}/external_metrics.tsv",
         f"{TAB}/riaz_prereg_primary.tsv",
+        f"{TAB}/loco_metrics.tsv",
+        "results/figures/presentation/P8_leave_one_cohort_out.png",
 
 rule download:
     output: directory(RAW)
@@ -64,3 +66,13 @@ rule riaz_prereg:
     input: "data/processed/bulk/bulk_labels.tsv", "docs/PREREG_RIAZ.md"
     output: f"{TAB}/riaz_prereg_primary.tsv"
     shell: "python scripts/08_riaz_prereg.py"
+
+rule loco:
+    input: "data/processed/bulk/bulk_labels.tsv", f"{TAB}/signature_frozen.tsv", "docs/PREREG_LOCO.md"
+    output: f"{TAB}/loco_metrics.tsv"
+    shell: "python scripts/09_loco_bulk.py"
+
+rule presentation_figures:
+    input: f"{TAB}/loco_metrics.tsv", f"{TAB}/external_metrics.tsv", f"{TAB}/riaz_prereg_primary.tsv"
+    output: "results/figures/presentation/P8_leave_one_cohort_out.png"
+    shell: "python scripts/10_presentation_figures.py"

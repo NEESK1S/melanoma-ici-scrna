@@ -1,9 +1,11 @@
-# Steps 6–8: external validation on four bulk cohorts
+# Steps 6–9: external validation on four bulk cohorts
 
 **Bottom line.** The frozen 5-gene signature from step 4 shows **no evidence of transfer** to bulk
 tumour RNA-seq: its cohort-stratified AUROC across 236 patients is **0.50 [0.42–0.59]**. A post-hoc
 two-gene version (LTB + CCR7), pre-registered before the last cohort was opened, pointed in the
 right direction on Riaz (**AUROC 0.64 [0.42–0.83]**) but did **not** meet its success criterion.
+Models trained on bulk tumours themselves (leave-one-cohort-out) also failed to beat the Ayers score,
+so cross-cohort prediction is hard in general, not only across the single-cell → bulk gap.
 
 ## 1. What was tested
 
@@ -93,10 +95,36 @@ its sample size. Calibration does not apply to the bulk cohorts (rank score, no 
 - Riaz survival: `OS_SOR = 1` means censored; death = `1 − OS_SOR` (authors' code uses `!OS_SOR`).
 - Riaz gene IDs: scored genes mapped through an HGNC-verified table; all others kept as background.
 
-## 8. Limitations
+## 8. Step 9: leave-one-cohort-out bulk models (`docs/PREREG_LOCO.md`, `loco_*.tsv`, `fig11`, `P8`)
+
+Plan committed before the script existed (`43a3706`); script committed before it ran. Train on three bulk
+cohorts, test on the fourth; features = within-sample ranks of the 16,517 shared genes; gene filter,
+scaling and C chosen inside the training cohorts only (inner leave-one-cohort-out).
+
+| Held-out cohort | Bulk LASSO | Bulk ridge | Ayers | CD8A | Single-cell signature |
+|---|---|---|---|---|---|
+| Hugo | 0.36 [0.14–0.59] | 0.42 | 0.47 | 0.53 | 0.58 |
+| Riaz | 0.61 [0.40–0.81] | 0.65 | 0.65 | 0.67 | 0.53 |
+| Gide | 0.63 [0.45–0.79] | 0.68 | **0.84** | 0.82 | 0.44 |
+| Liu | 0.50 (0 genes kept) | 0.57 | 0.54 | 0.51 | 0.50 |
+| **Combined (stratified)** | **0.52 [0.49–0.54]** | **0.58 [0.50–0.66]** | 0.58 [0.49–0.67] | 0.55 | 0.50 |
+
+- Decision rule 1 (bulk model transfers, CI low > 0.5): **not met** for LASSO; ridge's CI touches 0.50.
+- Decision rule 2 (beats Ayers): **not met** (LASSO − Ayers [−0.15, 0.02]; ridge − Ayers [−0.06, 0.07]).
+- With Liu held out, the inner tuning picked the strongest penalty and LASSO kept no genes (constant
+  prediction, AUROC exactly 0.50): the training cohorts held no signal that generalised between them.
+- Genes the LASSO picked in all three non-empty folds are mostly **tumour-intrinsic and stromal**
+  (DCT, BIRC7, PTPRZ1 — melanocyte lineage; COL11A1, MMP9, ITGB8 — matrix) plus IL7R. These likely
+  reflect cohort differences in tumour composition rather than immune biology (`loco_genes.tsv`).
+- **Reading (rule 3):** neither single-cell nor bulk-trained models transfer, so the main obstacle is
+  heterogeneity between cohorts (drug, prior ipilimumab, biopsy site, platform, response assessment),
+  not only the single-cell → bulk gap. More model complexity (ridge vs LASSO) did not help.
+
+## 9. Limitations
 
 1. Discovery has 19 patients; the step-4 permutation p is 0.079, so the signature was weak from the start.
 2. Sorted CD45+ immune cells (discovery) vs whole tumour (validation): a cell-composition signal in
    immune cells is diluted, and partly inverted, by tumour purity and immune infiltration in bulk.
 3. Cohorts differ in drug, prior ipilimumab, biopsy site, platform and response assessment.
 4. Riaz has 10 responders, so even a real effect of AUROC ≈ 0.65 would often fail the pre-registered test.
+5. The leave-one-cohort-out plan was written after cohort-level results of other methods had been seen.
