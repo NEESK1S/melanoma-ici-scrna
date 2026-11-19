@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 
 import state_abundance
-import within_cross
+import within_vs_cross_cohort
 from figures import render
 from inputs import REPO, REPORT_DIR, cross_inputs, stage_inputs, state_scores
 
@@ -54,7 +54,7 @@ def main():
         stage_inputs(cache, raw)
         print("Fitting state and abundance models", flush=True)
         tables = state_abundance.analyze(state_scores(raw, temporary))
-        tables.update(within_cross.analyze(*cross_inputs(raw, temporary)))
+        tables.update(within_vs_cross_cohort.analyze(*cross_inputs(raw, temporary)))
         check_tables(tables)
         # Round trip through TSV before plotting, matching the published figure inputs.
         output.mkdir(parents=True, exist_ok=False)

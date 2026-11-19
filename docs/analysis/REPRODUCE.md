@@ -1,12 +1,12 @@
-# Reproduce the bulk analysis results
+# Reproduce the bulk validation analyses
 
-The scripts regenerate the [state–abundance and within/cross-cohort analyses](README.md) from public study supplements. They require Git with the repository history and Python 3.13. From the repository root:
+The [bulk validation runner](../../scripts/analysis/run_bulk_validation.py) regenerates the [state–abundance and within/cross-cohort results](README.md) from public study supplements. They require Git with the repository history and Python 3.13. From the repository root:
 
 ```sh
 python3.13 -m venv .venv-reproduce
 . .venv-reproduce/bin/activate
 python -m pip install -r scripts/analysis/requirements.txt
-python scripts/analysis/run.py
+python scripts/analysis/run_bulk_validation.py
 ```
 
 The script verifies downloads against [the source manifest](../../scripts/analysis/sources.json), including the pinned HGNC mapping. Inputs are cached under `data/raw/analysis_reproduction/`. To reuse already downloaded files, pass `--cache PATH` with the cohort directories (`hugo/`, `riaz/`, `gide/`, `liu/`) directly under that path. Every cached file is verified before use. If a source site is unavailable, place the matching supplement in its cache path and rerun.
