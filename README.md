@@ -64,6 +64,28 @@ All presentation figures: [`results/figures/presentation/`](results/figures/pres
 Full write-ups: [`docs/STEP4_RESULTS.md`](docs/STEP4_RESULTS.md) (model) and
 [`docs/STEP7_RESULTS.md`](docs/STEP7_RESULTS.md) (validation, pre-registered test, leave-one-cohort-out).
 
+### State score and T-cell abundance
+
+The LTB/CCR7 state score correlated with the CD3D/CD3E abundance proxy across cohorts (Spearman ρ = 0.66–0.93).
+Adding the state score to an abundance-only model improved AUROC in two cohorts and reduced it in two;
+all paired difference intervals included zero. These expression proxies do not measure cell fractions.
+
+![State–abundance overlap and incremental prediction](docs/analysis/figures/state_abundance.png)
+
+### Within-cohort and cross-cohort prediction
+
+Repeated nested validation used the same patients, shared genes and model families as Step 9.
+Gide's internal LASSO AUROC was 0.782 versus 0.627 across cohorts, with a paired difference interval
+including zero. Riaz showed the reverse pattern (0.396 versus 0.612). Internal validation did not
+consistently outperform cross-cohort validation. Training sizes, tuning designs and prediction
+averaging differed, so these gaps do not isolate a batch effect.
+
+![Within-cohort and cross-cohort discrimination](docs/analysis/figures/within_cross.png)
+
+*These comparisons are retrospective and exploratory. Error bars are pointwise 95% patient-bootstrap
+intervals conditional on saved predictions and exclude full retraining uncertainty.
+[Methods, input versions and result tables](docs/analysis/README.md).*
+
 ## Data (all public, no access application)
 
 | Cohort | Role | Assay, therapy | Patients used (R / NR) | Source |
