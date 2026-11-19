@@ -45,6 +45,8 @@ Plain-English summary and presentation outline: [`docs/PROJECT_SUMMARY.md`](docs
 | Signature, all four, cohort-stratified (step 7) | 236 | **0.50 [0.42–0.59]**; Ayers 0.58, CD8A 0.55 | Primary external result |
 | Pre-registered LTB + CCR7 on Riaz (step 8) | 51 | 0.64 [0.42–0.83] | Not confirmed (needed CI > 0.5) |
 | Leave-one-cohort-out bulk model (step 9) | 236 | LASSO 0.52 [0.49–0.54], ridge 0.58 [0.50–0.66] | No better than Ayers |
+| Clinical cutoff (≥ 90% sensitivity, fixed on discovery) | 236 | sensitivity 0.67, specificity 0.34 | Not clinically usable |
+| Age ≥ 65 vs < 65 (Hugo + Gide) | 67 | 0.28 [0.10–0.50] vs 0.60 [0.41–0.79] | Fails in older patients (descriptive) |
 
 <table>
 <tr>
@@ -86,7 +88,7 @@ before any cohort was scored. Raw and processed data are git-ignored; place down
 | 3 | `03_association.py`, `03b_prespecified_auroc.py` | Patient-level cell-state tests (Mann–Whitney, BH-FDR); pre-specified scores |
 | 4 | `04_signature.py`, `04b_sensitivity_C.py`, `04c_calibration.py` | LASSO logistic, nested leave-one-patient-out CV, stability selection, permutation test, calibration; **freeze** |
 | 6 | `06_bulk_harmonize.py` | Four bulk cohorts → pretreatment, one row per patient, common labels |
-| 7 | `07_score_evaluate.py`, `07b_exploratory_gene_diagnostics.py` | Score frozen signature once; AUROC/AUPRC, bootstrap CIs, paired difference vs baselines, survival, subgroups |
+| 7 | `07_score_evaluate.py`, `07b_exploratory_gene_diagnostics.py`, `07c_threshold_and_age.py` | Score frozen signature once; AUROC/AUPRC, bootstrap CIs, paired difference vs baselines, survival, subgroups; clinical cutoff; age |
 | 8 | `08_riaz_prereg.py` | Single pre-registered test ([`PREREG_RIAZ.md`](docs/PREREG_RIAZ.md)) |
 | 9 | `09_loco_bulk.py` | Leave-one-cohort-out bulk models ([`PREREG_LOCO.md`](docs/PREREG_LOCO.md)) |
 | 10 | `10_presentation_figures.py` | Presentation/report figures from saved tables |

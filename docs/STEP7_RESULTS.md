@@ -120,7 +120,44 @@ scaling and C chosen inside the training cohorts only (inner leave-one-cohort-ou
   heterogeneity between cohorts (drug, prior ipilimumab, biopsy site, platform, response assessment),
   not only the single-cell → bulk gap. More model complexity (ridge vs LASSO) did not help.
 
-## 9. Limitations
+## 9. Clinical operating point and age subgroups (`scripts/07c_threshold_and_age.py`, `fig12`)
+
+**Use case and threshold rationale.** Before starting anti-PD-1, the test would flag patients unlikely to
+respond so the oncologist can consider combination therapy or a trial. Wrongly flagging a real responder
+(taking an effective drug away) is the costlier error, so the cutoff targets **≥ 90% sensitivity for
+responders**. It was fixed on the 19 discovery patients' out-of-fold scores as a percentile of the score
+distribution (rank scores have no common absolute scale across platforms) and applied unchanged to each
+cohort. PPV/NPV use an assumed real-world response rate of 40% (anti-PD-1 monotherapy trials report
+roughly 33–45%; cite the trial in the report).
+
+| Method (all four cohorts, n = 236) | Patients flagged | Sensitivity | Specificity | NPV at 40% |
+|---|---|---|---|---|
+| Single-cell signature | 33% | **0.67 [0.57–0.77]** (target 0.90 missed) | 0.34 [0.26–0.41] | 0.60 |
+| Ayers T-cell score | 2% | 0.98 | 0.02 | 0.58 |
+| CD8A | 8% | 0.97 | 0.10 | 0.82 |
+
+- The signature's cutoff does not hold its promise in new patients: about 1 in 3 true responders would be
+  flagged, and 40% of flagged patients would actually have responded. Not clinically usable.
+- For Ayers and CD8A, keeping every discovery responder above the cutoff forced the cutoff to the very
+  bottom (one discovery responder had the lowest score), so they flag almost nobody: safe but useless.
+  A 19-patient discovery set cannot set a reliable clinical threshold for any method.
+- A real deployment would also need an absolute threshold for a single new patient; a within-cohort
+  percentile assumes a reference population is available.
+
+**Age (< 65 vs ≥ 65; recorded only in Hugo and Gide, n = 67; descriptive).**
+
+| Age group | n (R) | Signature AUROC [95% CI] | Ayers | CD8A |
+|---|---|---|---|---|
+| < 65 (median 55) | 36 (16) | 0.60 [0.41–0.79] | 0.73 | 0.75 |
+| ≥ 65 (median 72) | 31 (17) | **0.28 [0.10–0.50]** | 0.71 | 0.71 |
+
+The signature points the **wrong way in older patients** (CI upper bound at 0.50), while Ayers and CD8A
+are stable across age. With 31 patients this could be chance, but it is the kind of subgroup difference the
+course asks us to report. One hypothesis for the discussion: memory-like/naive T-cell genes (LTB, CCR7) fall
+with age (immunosenescence), so their baseline level may reflect age as much as response. Sex and prior
+ipilimumab subgroups are in `external_subgroups.tsv`; ancestry is not recorded in any cohort.
+
+## 10. Limitations
 
 1. Discovery has 19 patients; the step-4 permutation p is 0.079, so the signature was weak from the start.
 2. Sorted CD45+ immune cells (discovery) vs whole tumour (validation): a cell-composition signal in
@@ -128,3 +165,4 @@ scaling and C chosen inside the training cohorts only (inner leave-one-cohort-ou
 3. Cohorts differ in drug, prior ipilimumab, biopsy site, platform and response assessment.
 4. Riaz has 10 responders, so even a real effect of AUROC ≈ 0.65 would often fail the pre-registered test.
 5. The leave-one-cohort-out plan was written after cohort-level results of other methods had been seen.
+6. Age is available for 67 of 236 patients; ancestry for none.

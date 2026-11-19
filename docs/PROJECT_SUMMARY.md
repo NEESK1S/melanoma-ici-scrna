@@ -81,7 +81,8 @@ a better model: it needs larger discovery data and cohorts that measure response
 | Did you check calibration? | Yes, on the discovery model: Brier 0.18 vs 0.25 baseline, over-confident at the extremes. Bulk scores are ranks, so calibration doesn't apply there. |
 | Could batch effects explain it? | Within single cells we used Harmony. Between bulk cohorts, rank scores remove scale differences, but not biological or clinical differences, which is exactly what leave-one-cohort-out exposes. |
 | Why did TCF7 beat your signature internally? | On 19 patients one strong gene can win by chance; it also didn't transfer (0.31–0.66). We report it rather than hide it. |
-| What about sex or prior treatment? | Subgroups are in `external_subgroups.tsv`; all small and no subgroup where the signature works. Ancestry isn't available in these datasets. |
+| What about sex, age or prior treatment? | Sex and prior-ipilimumab subgroups show nothing. Age (Hugo + Gide only): the signature points the wrong way in patients ≥ 65 (0.28 [0.10–0.50]) while Ayers is stable, possibly because LTB/CCR7 fall with age. Ancestry isn't recorded. |
+| What cutoff would you use clinically? | One that keeps ≥ 90% of responders on therapy, fixed on discovery. In new cohorts it kept only 67% and flagged a third of patients, 40% of them true responders, so not usable. |
 
 ## 7. Who did what (draft for the contributions statement; edit before submitting)
 

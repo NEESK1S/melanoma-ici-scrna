@@ -60,7 +60,7 @@ rule bulk_harmonize:
 rule external_validation:
     input: f"{TAB}/signature_frozen.tsv", "data/processed/bulk/bulk_labels.tsv"
     output: f"{TAB}/external_metrics.tsv", f"{TAB}/external_gene_diagnostics.tsv"
-    shell: "python scripts/07_score_evaluate.py && python scripts/07b_exploratory_gene_diagnostics.py"
+    shell: "python scripts/07_score_evaluate.py && python scripts/07b_exploratory_gene_diagnostics.py && python scripts/07c_threshold_and_age.py"
 
 rule riaz_prereg:
     input: "data/processed/bulk/bulk_labels.tsv", "docs/PREREG_RIAZ.md"

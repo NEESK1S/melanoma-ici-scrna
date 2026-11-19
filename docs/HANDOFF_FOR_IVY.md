@@ -3,6 +3,23 @@
 Everything below is final, frozen on 2026-11-16 and reproducible with `python scripts/run_all.py --from 1`.
 Read `docs/STEP4_RESULTS.md` (model) and `docs/STEP7_RESULTS.md` (validation) for full numbers.
 
+## 0. Your tasks and timeline (handed over 2026-11-18)
+
+Modelling, validation and all figures are finished and frozen. Please **don't rerun or change the analysis**;
+every number you need is in `results/tables/`. Ask Jimmy if a number seems missing or inconsistent.
+
+| # | Task | Output | Target date |
+|---|---|---|---|
+| 1 | Confirm with the TAs: slides or poster, presentation length, report page limit, our presentation day (Dec 1 or 3) | Short note to Jimmy | Nov 20 |
+| 2 | Literature: 6–10 papers (Sade-Feldman 2018, Ayers 2017, Hugo 2016, Riaz 2017, Gide 2019, Liu 2019; TLS / B cells in ICI response; TCF7+ progenitor T cells; immunosenescence; CIBERSORTx) | Reference list + 1–2 lines each | Nov 24 |
+| 3 | Slide deck from `docs/PROJECT_SUMMARY.md` §5, using `results/figures/presentation/P1–P8` | Draft deck | Nov 28 |
+| 4 | Rehearsal with Jimmy; time it; practise the Q&A in `PROJECT_SUMMARY.md` §6 | Final deck | Nov 30 |
+| 5 | Report: Introduction / clinical background, Related work, Discussion, Limitations | Draft sections | Dec 6 |
+| 6 | CONSORT-style flow diagram (biopsies/patients → analysis cohorts; counts in `bulk_cohort_status.tsv` and `STEP7_RESULTS.md` §2) | One figure | Dec 6 |
+| 7 | Assemble the full report, check every number against `results/tables/`, references + AI-tool appendix (`docs/ai_tools.md`) | Final PDF | Dec 11 (due Dec 12) |
+
+Jimmy writes Data, Methods and Results (by Dec 6). Thanksgiving is Nov 26, so plan around it.
+
 ## 1. The story in five sentences
 
 1. In single-cell data, responders start treatment with more memory-like and fewer exhausted CD8 T cells
@@ -32,6 +49,7 @@ Read `docs/STEP4_RESULTS.md` (model) and `docs/STEP7_RESULTS.md` (validation) fo
 | Survival | `fig9_external_survival.png`, `tables/external_survival.tsv` | Supplement |
 | Single genes (exploratory) | `tables/external_gene_diagnostics.tsv` | Discussion |
 | Pre-registered Riaz test | `fig10_riaz_prereg.png`, `tables/riaz_prereg_*.tsv`, `docs/PREREG_RIAZ.md` | Fig 5 |
+| Clinical cutoff + age subgroups | `fig12_operating_point.png`, `tables/operating_point.tsv`, `tables/age_subgroups.tsv` | Results / Supplement |
 | Leave-one-cohort-out | `fig11_loco.png`, `tables/loco_metrics.tsv`, `loco_genes.tsv`, `docs/PREREG_LOCO.md` | Fig 6 |
 | Clean presentation versions of all of the above | `results/figures/presentation/P1-P8` | Slides |
 
@@ -62,7 +80,12 @@ Do **not** write "predicts response", "validated biomarker" or "LTB/CCR7 is a bi
    cohort, prior ipilimumab, biopsy site and response definition.
 5. **What the bulk LASSO picked.** Melanocyte-lineage (DCT, BIRC7) and stromal (COL11A1, MMP9) genes, i.e.
    tumour composition rather than immunity — a sign it learned cohort differences, not response biology.
-6. **Clinical framing.** No operating point is usable (sens ≈ spec ≈ 0.5 at the median); what would be needed
+6. **Age.** The signature points the wrong way in patients ≥ 65 (AUROC 0.28 [0.10–0.50], Hugo + Gide only) while
+   Ayers is stable. Possible link: naive/memory T-cell markers (LTB, CCR7) decline with age, so they may track
+   age as much as response. Descriptive, 31 patients; frame as a hypothesis.
+7. **Clinical cutoff.** Set for ≥ 90% sensitivity on discovery, it kept only 67% of responders in new cohorts;
+   19 patients can't set a clinical threshold. Good material for "what would be needed before patient use".
+8. **Clinical framing.** No operating point is usable (sens ≈ spec ≈ 0.5 at the median); what would be needed
    before clinical use: larger single-cell discovery, purity/deconvolution adjustment, prospective cohort.
 
 ## 5. Course-checklist items already covered (cite in Methods)
