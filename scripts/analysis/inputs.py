@@ -19,7 +19,8 @@ import requests
 import yaml
 
 HERE = Path(__file__).resolve().parent
-REPO = HERE.parents[2]
+REPO = HERE.parents[1]
+REPORT_DIR = REPO / "docs" / "analysis"
 STATE_COMMIT = "85b159aad30b41e48e7a25b4b14ce6455f208459"
 CROSS_COMMIT = "6f85593f53b2722730d3720d38c329d67988920f"
 COHORTS = {"hugo": (26, 14), "riaz": (51, 10), "gide": (41, 19), "liu": (118, 47)}

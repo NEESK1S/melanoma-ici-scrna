@@ -15,12 +15,12 @@ import pandas as pd
 import state_abundance
 import within_cross
 from figures import render
-from inputs import HERE, REPO, cross_inputs, stage_inputs, state_scores
+from inputs import REPO, REPORT_DIR, cross_inputs, stage_inputs, state_scores
 
 
 def check_tables(tables):
     """Require the published row and column identities and numerical agreement."""
-    references = HERE.parent / "tables"
+    references = REPORT_DIR / "tables"
     for name, actual in tables.items():
         expected = pd.read_csv(references / f"{name}.tsv", sep="\t")
         pd.testing.assert_frame_equal(
@@ -40,7 +40,7 @@ def main():
     args = parser.parse_args()
     output = args.output.resolve()
     cache = args.cache.resolve()
-    protected = (HERE.parent, REPO / "results")
+    protected = (REPORT_DIR, REPO / "results")
     if any(path.is_relative_to(directory) for path in (cache, output) for directory in protected):
         parser.error("Use cache and output paths outside the published analysis and results directories")
     if output.exists():

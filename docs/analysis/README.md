@@ -29,3 +29,5 @@ Gide had the strongest internal discrimination: **0.782 for LASSO and 0.761 for 
 ---
 
 These are retrospective exploratory analyses. Bootstrap intervals do not include full retraining uncertainty. State–abundance results use [`85b159a`](https://github.com/NEESK1S/melanoma-ici-scrna/tree/85b159aad30b41e48e7a25b4b14ce6455f208459); the model comparison reproduces [`6f85593`](https://github.com/NEESK1S/melanoma-ici-scrna/tree/6f85593f53b2722730d3720d38c329d67988920f). The frozen five-gene rule was unchanged. [Methods and provenance](METHODS.md).
+
+From the repository root, run `python scripts/analysis/run.py` after [setting up the reproduction environment](REPRODUCE.md).

@@ -30,6 +30,6 @@ The Ayers-labelled comparator is an available-gene, unsigned rank proxy, not a r
 
 The eight cross-cohort outputs reproduce the archived Step 9 AUROCs exactly; the maximum individual prediction difference is below 5×10⁻¹². All 208 outer fits passed patient-partition and prediction-reconstruction checks. Representative inner tuning and final fits were independently checked against the original Step 9 functions. Earlier state–abundance files and the source snapshots were unchanged.
 
-This addition contains result summaries and figures from those analyses. It does not change the original models or pipeline. The analysis scripts remain outside this documentation addition; the existing main-pipeline command does not generate these additional tables.
+The [reproduction workflow](REPRODUCE.md) regenerates these analyses from the public inputs and checks the published tables. It runs separately from the main pipeline.
 
 AI-assisted implementation and review used Scientific Agent Skills procedures; workflow reference: Kassis T, Agarwal V, He Y, Patel D, Brueckner AM. *Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents*. 2026. https://arxiv.org/abs/2609.00065. This reference concerns software workflow, not melanoma biology.

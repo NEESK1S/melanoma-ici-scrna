@@ -5,11 +5,11 @@ The scripts regenerate the [state–abundance and within/cross-cohort analyses](
 ```sh
 python3.13 -m venv .venv-reproduce
 . .venv-reproduce/bin/activate
-python -m pip install -r docs/analysis/reproduce/requirements.txt
-python docs/analysis/reproduce/run.py
+python -m pip install -r scripts/analysis/requirements.txt
+python scripts/analysis/run.py
 ```
 
-The script verifies downloads against [the source manifest](reproduce/sources.json), including the pinned HGNC mapping. Inputs are cached under `data/raw/analysis_reproduction/`. To reuse already downloaded files, pass `--cache PATH` with the cohort directories (`hugo/`, `riaz/`, `gide/`, `liu/`) directly under that path. Every cached file is verified before use. If a source site is unavailable, place the matching supplement in its cache path and rerun.
+The script verifies downloads against [the source manifest](../../scripts/analysis/sources.json), including the pinned HGNC mapping. Inputs are cached under `data/raw/analysis_reproduction/`. To reuse already downloaded files, pass `--cache PATH` with the cohort directories (`hugo/`, `riaz/`, `gide/`, `liu/`) directly under that path. Every cached file is verified before use. If a source site is unavailable, place the matching supplement in its cache path and rerun.
 
 Generated tables and PNGs go to `data/processed/analysis_reproduction/`. To run again with the same input cache, pass a new path with `--output PATH`. The script compares all five tables against the committed results with numerical tolerances before writing output. Plot rendering can vary with the platform and font environment.
 
