@@ -1,0 +1,57 @@
+[
+  {
+    "path": "data/raw/hugo/GSE78220_PatientFPKM.xlsx",
+    "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE78nnn/GSE78220/suppl/GSE78220_PatientFPKM.xlsx",
+    "bytes": 7145318,
+    "sha256": "ae3b044f23a0a4cd2859da36726a220856c35216a169c17f93dfc3bd20b04de6"
+  },
+  {
+    "path": "data/raw/hugo/GSE78220_series_matrix.txt.gz",
+    "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE78nnn/GSE78220/matrix/GSE78220_series_matrix.txt.gz",
+    "bytes": 4219,
+    "sha256": "b2d7829dac364e7773390255252adb5c42f07104136a1f93d2a767e9522c086f"
+  },
+  {
+    "path": "data/raw/riaz/GSE91061_BMS038109Sample.hg19KnownGene.fpkm.csv.gz",
+    "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE91nnn/GSE91061/suppl/GSE91061_BMS038109Sample.hg19KnownGene.fpkm.csv.gz",
+    "bytes": 16354905,
+    "sha256": "987c7637e72ff5ad9c9630b0ee959064713cd8f57348d05003fb85a2f4cc43d5"
+  },
+  {
+    "path": "data/raw/riaz/bms038_clinical_data.csv",
+    "url": "https://raw.githubusercontent.com/riazn/bms038_analysis/137111c38a32f8626ee6a436e14ac667bd31b1e7/data/bms038_clinical_data.csv",
+    "bytes": 8112,
+    "sha256": "a70ae5a0b1156b6d85ec89f0d58f3f67538bfb969d53ec5d98232411d19869ab"
+  },
+  {
+    "path": "data/raw/gide/cancercell_normalized_counts_genenames.txt",
+    "url": "https://raw.githubusercontent.com/miabioinformatics/Gide_Quek_CancerCell2019/ea19441fd85c307ee842d0a5c30fccaf3db0258b/cancercell_normalized_counts_genenames.txt",
+    "bytes": 23989026,
+    "sha256": "dcee931b0927a9dd3cd20a8778ef62aa1661790befe4aa55ee7e0dd364a34cf6"
+  },
+  {
+    "path": "data/raw/gide/mmc2.xlsx",
+    "url": "https://ars.els-cdn.com/content/image/1-s2.0-S1535610819300376-mmc2.xlsx",
+    "bytes": 19415,
+    "sha256": "6153cd8606c17a43f2a1dd36967a5680b42693007f428daffc4bb80feefe2c15"
+  },
+  {
+    "path": "data/raw/liu/41591_2019_654_MOESM3_ESM.txt",
+    "url": "https://static-content.springer.com/esm/art%3A10.1038%2Fs41591-019-0654-5/MediaObjects/41591_2019_654_MOESM3_ESM.txt",
+    "bytes": 35614392,
+    "sha256": "80d3a6e6ec7a2c89101ed9f1c9078dda32c2f7152fb20d0e24edcadf37871553"
+  },
+  {
+    "path": "data/raw/liu/41591_2019_654_MOESM4_ESM.xlsx",
+    "url": "https://static-content.springer.com/esm/art%3A10.1038%2Fs41591-019-0654-5/MediaObjects/41591_2019_654_MOESM4_ESM.xlsx",
+    "bytes": 5382313,
+    "sha256": "5bb2d19d5a73869d508d67323e84adccf00f948ec36a034e68efc1bb47b9e899"
+  },
+  {
+    "path": "data/raw/riaz/hgnc_complete_set_2017-01.txt",
+    "url": "https://raw.githubusercontent.com/dhimmel/hgnc/2563f29b0430db470e5c1dedf8cc141703900196/download/hgnc_complete_set.txt",
+    "annotation_commit": "2563f29b0430db470e5c1dedf8cc141703900196",
+    "bytes": 13808256,
+    "sha256": "6697333d400aaccf08ba8899c1c423debdfa2e85b95cf9243ebd57659eedc9a9"
+  }
+]
