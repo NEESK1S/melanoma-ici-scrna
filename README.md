@@ -70,7 +70,7 @@ The LTB/CCR7 state score correlated with the CD3D/CD3E abundance proxy across co
 Adding the state score to an abundance-only model improved AUROC in two cohorts and reduced it in two;
 all paired difference intervals included zero. These expression proxies do not measure cell fractions.
 
-![State–abundance overlap and incremental prediction](docs/analysis/figures/state_abundance.png)
+![State–abundance overlap and incremental prediction](docs/bulk_validation_extensions/figures/state_abundance.png)
 
 ### Within-cohort and cross-cohort prediction
 
@@ -80,11 +80,11 @@ including zero. Riaz showed the reverse pattern (0.396 versus 0.612). Internal v
 consistently outperform cross-cohort validation. Training sizes, tuning designs and prediction
 averaging differed, so these gaps do not isolate a batch effect.
 
-![Within-cohort and cross-cohort discrimination](docs/analysis/figures/within_cross.png)
+![Within-cohort and cross-cohort discrimination](docs/bulk_validation_extensions/figures/within_cross.png)
 
 *These comparisons are retrospective and exploratory. Error bars are pointwise 95% patient-bootstrap
 intervals conditional on saved predictions and exclude full retraining uncertainty.
-[State–abundance and cohort transfer results](docs/analysis/README.md) · [Reproduce both analyses](docs/analysis/REPRODUCE.md).*
+[State–abundance and cohort transfer results](docs/bulk_validation_extensions/README.md) · [Reproduce both analyses](docs/bulk_validation_extensions/REPRODUCE.md).*
 
 ## Data (all public, no access application)
 

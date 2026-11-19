@@ -6,17 +6,17 @@ Read `docs/STEP4_RESULTS.md` (model) and `docs/STEP7_RESULTS.md` (validation) fo
 ## 0. Your tasks and timeline (handed over 2026-11-18)
 
 Modelling, validation and all figures are finished and frozen; every main-pipeline number is in `results/tables/`.
-Your two analyses in `docs/analysis/` (state vs T-cell abundance; within- vs cross-cohort) are merged and now
+Your two analyses in `docs/bulk_validation_extensions/` (state vs T-cell abundance; within- vs cross-cohort) are merged and now
 feed the interpretation: they show the LTB/CCR7 score largely tracks T-cell abundance in bulk. Ask Jimmy if a
 number seems missing or inconsistent.
 
-**One gap to close first:** the scripts behind `docs/analysis/` are not in the repo yet, so those tables can't be
-regenerated. Please add them (e.g. `scripts/analysis/`) with a one-line run command in `docs/analysis/README.md`;
+**One gap to close first:** the scripts behind `docs/bulk_validation_extensions/` are not in the repo yet, so those tables can't be
+regenerated. Please add them (e.g. `scripts/analysis/`) with a one-line run command in `docs/bulk_validation_extensions/README.md`;
 the report's reproducibility section needs every figure to be regenerable.
 
 | # | Task | Output | Target date |
 |---|---|---|---|
-| 0 | Commit the scripts behind `docs/analysis/` | Scripts + run command | Nov 20 |
+| 0 | Commit the scripts behind `docs/bulk_validation_extensions/` | Scripts + run command | Nov 20 |
 | 1 | Confirm with the TAs: slides or poster, presentation length, report page limit, our presentation day (Dec 1 or 3) | Short note to Jimmy | Nov 20 |
 | 2 | Literature: 6–10 papers (Sade-Feldman 2018, Ayers 2017, Hugo 2016, Riaz 2017, Gide 2019, Liu 2019; TLS / B cells in ICI response; TCF7+ progenitor T cells; immunosenescence; CIBERSORTx) | Reference list + 1–2 lines each | Nov 24 |
 | 3 | Slide deck from `docs/PROJECT_SUMMARY.md` §5, using `results/figures/presentation/P1–P8` | Draft deck | Nov 28 |
