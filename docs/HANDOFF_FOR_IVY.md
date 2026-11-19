@@ -5,11 +5,18 @@ Read `docs/STEP4_RESULTS.md` (model) and `docs/STEP7_RESULTS.md` (validation) fo
 
 ## 0. Your tasks and timeline (handed over 2026-11-18)
 
-Modelling, validation and all figures are finished and frozen. Please **don't rerun or change the analysis**;
-every number you need is in `results/tables/`. Ask Jimmy if a number seems missing or inconsistent.
+Modelling, validation and all figures are finished and frozen; every main-pipeline number is in `results/tables/`.
+Your two analyses in `docs/analysis/` (state vs T-cell abundance; within- vs cross-cohort) are merged and now
+feed the interpretation: they show the LTB/CCR7 score largely tracks T-cell abundance in bulk. Ask Jimmy if a
+number seems missing or inconsistent.
+
+**One gap to close first:** the scripts behind `docs/analysis/` are not in the repo yet, so those tables can't be
+regenerated. Please add them (e.g. `scripts/analysis/`) with a one-line run command in `docs/analysis/README.md`;
+the report's reproducibility section needs every figure to be regenerable.
 
 | # | Task | Output | Target date |
 |---|---|---|---|
+| 0 | Commit the scripts behind `docs/analysis/` | Scripts + run command | Nov 20 |
 | 1 | Confirm with the TAs: slides or poster, presentation length, report page limit, our presentation day (Dec 1 or 3) | Short note to Jimmy | Nov 20 |
 | 2 | Literature: 6–10 papers (Sade-Feldman 2018, Ayers 2017, Hugo 2016, Riaz 2017, Gide 2019, Liu 2019; TLS / B cells in ICI response; TCF7+ progenitor T cells; immunosenescence; CIBERSORTx) | Reference list + 1–2 lines each | Nov 24 |
 | 3 | Slide deck from `docs/PROJECT_SUMMARY.md` §5, using `results/figures/presentation/P1–P8` | Draft deck | Nov 28 |
@@ -74,8 +81,10 @@ Do **not** write "predicts response", "validated biomarker" or "LTB/CCR7 is a bi
    the second; our signature captured the first. Consider proposing deconvolution (e.g. CIBERSORTx) as the fix.
 2. **GZMH flip.** Down in responders inside the immune compartment (effector/exhausted), up in responders in
    bulk tumour (more T cells overall) — same gene, opposite meaning by context.
-3. **Why LTB/CCR7 survive.** Both mark naive/central-memory and TCF7+ progenitor-like T cells and tertiary
-   lymphoid structures (B cells were also enriched in responders, q = 0.047). Link to the TLS literature.
+3. **Why LTB/CCR7 survive — and your own answer.** Both mark naive/central-memory and TCF7+ progenitor-like
+   T cells and tertiary lymphoid structures (B cells were also enriched in responders, q = 0.047). Your
+   state-abundance analysis shows that in bulk their score mostly tracks T-cell abundance and adds nothing
+   beyond it, which directly supports hook 1. This is probably the strongest single interpretive result.
 4. **Heterogeneity.** Ayers itself is 0.84 in Gide but ~0.5 in Hugo and Liu: response prediction depends on
    cohort, prior ipilimumab, biopsy site and response definition.
 5. **What the bulk LASSO picked.** Melanocyte-lineage (DCT, BIRC7) and stromal (COL11A1, MMP9) genes, i.e.

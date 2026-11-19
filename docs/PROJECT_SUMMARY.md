@@ -45,9 +45,14 @@ carry over from one group to another.
 3. **Cohorts disagree.** Ayers works well in Gide (0.84) and barely at all in Hugo (0.47) and Liu (0.54).
    Our leave-one-cohort-out models also failed, so this is a field-wide difficulty, not a bug in our model.
    Different drugs, prior ipilimumab, biopsy sites and sequencing platforms all play a part.
-4. **What survives.** LTB and CCR7 (markers of memory-like and naive T cells, and of lymphoid structures
-   where B cells gather) point the right way everywhere. This fits with B cells being enriched in responders.
-   This is a hypothesis for larger studies, not a finding.
+4. **What survives, and what it really measures.** LTB and CCR7 point the right way everywhere, but Ivy's
+   follow-up (`docs/analysis/`) shows that in bulk tumours their score mostly tracks *how many* T cells are
+   present (correlation with a CD3D/CD3E T-cell proxy ρ = 0.66–0.93) and adds no consistent predictive value
+   once T-cell abundance is accounted for. So the single-cell "memory-like" signal does not survive as an
+   independent bulk signal: in bulk it collapses into T-cell infiltration, which Ayers and CD8A already capture.
+5. **Within vs across cohorts (Ivy).** Models trained and tested *inside* one cohort did not consistently beat
+   cross-cohort models (e.g. Gide 0.78 vs 0.63, Riaz 0.40 vs 0.61), so we can't blame the failure on batch
+   effects alone; small cohorts make every estimate noisy.
 
 ## 5. Presentation outline (about 10–12 minutes; confirm the slot length and format with the TAs)
 
@@ -62,6 +67,7 @@ carry over from one group to another.
 | 7 | Only LTB and CCR7 hold their direction | `P6_gene_consistency` | Exploratory; GZMH flips (immune-only vs whole-tumour context) |
 | 8 | A pre-registered test on the untouched cohort | `P7_riaz_preregistered_test` | Written into git before scoring; 0.64, not significant; 10 responders = low power |
 | 9 | Even bulk-trained models don't transfer between cohorts | `P8_leave_one_cohort_out` | LASSO 0.52 / ridge 0.58 ≈ Ayers; LASSO picked tumour and stroma genes → learned cohort differences |
+| 9b | The surviving genes mostly measure T-cell abundance | `docs/analysis/figures/state_abundance.png` | Ivy's analysis: ρ = 0.66–0.93 with a T-cell proxy; no added value beyond abundance → composition signal collapses into infiltration in bulk |
 | 10 | What we learned and what would come next | — | Biology reproduces; composition ≠ infiltration; next: deconvolution (CIBERSORTx), larger single-cell cohorts, harmonised response definitions, prospective cohort |
 
 **Opening line:** "We asked whether immune cells seen in single-cell data can predict who responds to
