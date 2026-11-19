@@ -84,7 +84,7 @@ averaging differed, so these gaps do not isolate a batch effect.
 
 *These comparisons are retrospective and exploratory. Error bars are pointwise 95% patient-bootstrap
 intervals conditional on saved predictions and exclude full retraining uncertainty.
-[Methods, input versions and result tables](docs/analysis/README.md) · [Reproduction instructions](docs/analysis/REPRODUCE.md).*
+[State–abundance and cohort transfer results](docs/analysis/README.md) · [Reproduce both analyses](docs/analysis/REPRODUCE.md).*
 
 ## Data (all public, no access application)
 
