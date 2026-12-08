@@ -26,8 +26,14 @@ first run estimated a memory-like CD8 fraction of exactly zero in most patients,
 are also expressed by tumour or stromal cells, which the immune-only reference does not contain. The
 markers are therefore restricted to immune-specific genes: genes whose bulk expression correlates with the
 pan-immune gene PTPRC (CD45) (Spearman >= 0.3 in at least three of the four cohorts). This filter and its
-check (share of samples with a defined estimate) do not use response. Both versions are saved; the
-unfiltered run is kept as "v1 (all markers)".
+check do not use response. OUTCOME: not adopted. It lowered benchmark accuracy for the primary quantity
+(Spearman 0.71 -> 0.40) and gave more zero estimates, so the originally planned version (all markers) stays
+the main deconvolution; the filtered variant is saved for transparency only.
+
+Second estimator, with no free choices (added 2026-12-08, last addition): the state-marker score. It uses
+exactly the marker genes that define the two CD8 states in discovery (config `cd8_states`, fixed in
+November): mean log-expression of the memory-like markers minus that of the exhausted markers. It is
+defined for every sample and is unit-free within a cohort. It is reported next to the deconvolution.
 
 Output: results/tables/aligned_benchmark.tsv, aligned_fractions.tsv, aligned_metrics.tsv,
         results/figures/fig13_aligned_validation.png
@@ -141,7 +147,7 @@ def main() -> None:
     # ---------- benchmark: leave-one-patient-out on discovery biopsies ----------
     true_n = cnt.groupby([g_sample, g_state]).sum().unstack(fill_value=0).reindex(columns=states, fill_value=0)
     true_fr = true_n.div(true_n.sum(axis=1), axis=0)
-    VERSIONS = {"immune-specific markers (main)": immune, "v1 (all markers)": None}
+    VERSIONS = {"all markers (main)": None, "immune-filter variant (not adopted)": immune}
     bench, est_by = [], {}
     for ver, allowed in VERSIONS.items():
         est_rows = []
@@ -158,20 +164,36 @@ def main() -> None:
         for s in states:
             bench.append({"version": ver, "quantity": f"fraction: {s}", "n_biopsies": len(est),
                           "spearman": spearmanr(est[s], true_fr[s])[0]})
-    est = est_by["immune-specific markers (main)"]
+    est = est_by["all markers (main)"]
+    # state-marker score on discovery biopsies (same genes that define the states)
+    sm_up = [g for g in cfg["cd8_states"]["CD8_memory_like"] if g in common]
+    sm_dn = [g for g in cfg["cd8_states"]["CD8_exhausted"] if g in common]
+    pb_all = np.log2(pd.DataFrame({s_: sums[(g_sample == s_).to_numpy()].sum() / cnt[(g_sample == s_).to_numpy()].sum()
+                                   for s_ in true_fr.index}) + 1)
+    sm_disc = pb_all.loc[sm_up].mean() - pb_all.loc[sm_dn].mean()
+    bench.append({"version": "state-marker score", "quantity": "memory-like share of CD8 (primary)",
+                  "n_biopsies": len(sm_disc), "spearman": spearmanr(sm_disc, mem_share(true_fr), nan_policy="omit")[0]})
+    meta_s = lab.drop_duplicates("sample").set_index("sample")
+    pre = meta_s.index[meta_s.timepoint.astype(str).str.lower().str.startswith("pre")]
+    y_d = (meta_s.loc[pre, "response"] == "R").astype(int)
+    disc_auc = {"state-marker score": roc_auc_score(y_d, sm_disc[pre]),
+                "deconvolved memory-like share of CD8": roc_auc_score(y_d[mem_share(est)[pre].notna()], mem_share(est)[pre].dropna())}
+    log.info("discovery (19 pretreatment biopsies) AUROC of the bulk-style estimators: %s", {k: round(v, 3) for k, v in disc_auc.items()})
     bench = pd.DataFrame(bench)
+    bench["discovery_AUROC_pre"] = bench["version"].map({"state-marker score": disc_auc["state-marker score"],
+                                                          "all markers (main)": disc_auc["deconvolved memory-like share of CD8"]}).where(bench.quantity.str.startswith("memory"))
     bench.to_csv(tabs / "aligned_benchmark.tsv", sep="\t", index=False)
     log.info("benchmark (leave-one-patient-out, discovery pseudobulk):\n%s", bench.round(2).to_string(index=False))
 
     # ---------- bulk cohorts ----------
     ref = reference()
-    mk = pick_markers(ref, N_MARK, immune)
-    mk_v1 = pick_markers(ref, N_MARK)
+    mk = pick_markers(ref, N_MARK)
+    mk_v1 = pick_markers(ref, N_MARK, immune)
     pd.DataFrame([(s, g) for s, v in mk.items() for g in v], columns=["cell_state", "gene"]).to_csv(
         tabs / "aligned_marker_genes.tsv", sep="\t", index=False)
     # within-CD8 contrast for the unit-free sensitivity score
     lg = np.log2(ref + 1)
-    okm = (ref[[MEM, EXH]].max(axis=1) >= MIN_TPM) & ref.index.isin(immune)
+    okm = (ref[[MEM, EXH]].max(axis=1) >= MIN_TPM)
     d = (lg[MEM] - lg[EXH])[okm]
     up, down = d.nlargest(20).index.tolist(), d.nsmallest(20).index.tolist()
     log.info("log-ratio markers: memory-like %s ... ; exhausted %s ...", up[:8], down[:8])
@@ -179,17 +201,19 @@ def main() -> None:
     labels = pd.read_csv(bulk / "bulk_labels.tsv", sep="\t")
     fr_all, rows = [], []
     quantities = {"memory-like share of CD8 (primary)": +1, "CD8 exhausted fraction": -1, "B-cell fraction": +1,
-                  "marker log-ratio memory/exhausted (sensitivity)": +1, "memory-like share of CD8, v1 (all markers)": +1}
+                  "state-marker score, memory minus exhausted": +1,
+                  "data-driven marker log-ratio (sensitivity)": +1, "memory-like share of CD8, immune-filter variant (not adopted)": +1}
     for c in COHORTS:
         L = labels[labels.cohort == c].set_index("patient")
         L = L[L.response.isin(["R", "NR"])]
         E = expr[c].loc[common, L.index]
         fr = deconvolve(ref, mk, np.power(2.0, E) - 1)
         fr["memory-like share of CD8 (primary)"] = mem_share(fr)
-        fr["memory-like share of CD8, v1 (all markers)"] = mem_share(deconvolve(ref, mk_v1, np.power(2.0, E) - 1))
+        fr["memory-like share of CD8, immune-filter variant (not adopted)"] = mem_share(deconvolve(ref, mk_v1, np.power(2.0, E) - 1))
+        fr["state-marker score, memory minus exhausted"] = E.loc[sm_up].mean() - E.loc[sm_dn].mean()
         fr["CD8 exhausted fraction"] = fr[EXH]
         fr["B-cell fraction"] = fr["B"]
-        fr["marker log-ratio memory/exhausted (sensitivity)"] = E.loc[up].mean() - E.loc[down].mean()
+        fr["data-driven marker log-ratio (sensitivity)"] = E.loc[up].mean() - E.loc[down].mean()
         fr["cohort"], fr["response"] = c, L.response
         fr_all.append(fr)
         y = (L.response == "R").astype(int).to_numpy()
@@ -227,8 +251,8 @@ def main() -> None:
     log.info("\n%s", met.round(3).to_string(index=False))
 
     # ---------- figure ----------
-    q = "memory-like share of CD8 (primary)"
-    fig, ax = plt.subplots(1, 3, figsize=(13, 4.2), gridspec_kw={"width_ratios": [1, 1.6, 1.2]})
+    q, q2 = "memory-like share of CD8 (primary)", "state-marker score, memory minus exhausted"
+    fig, ax = plt.subplots(1, 3, figsize=(13, 4.2), gridspec_kw={"width_ratios": [1, 1.6, 1.3]})
     ax[0].scatter(mem_share(true_fr) * 100, mem_share(est) * 100, s=18, color="#14213D")
     ax[0].plot([0, 100], [0, 100], "--", c="grey", lw=0.8)
     ax[0].set(xlabel="true memory-like share of CD8 (%)", ylabel="estimated by deconvolution (%)",
@@ -236,18 +260,21 @@ def main() -> None:
     r = np.random.default_rng(0)
     for i, c in enumerate(COHORTS):
         for j, (resp, col) in enumerate([("R", "#2a6fdb"), ("NR", "#d1495b")]):
-            v = F[(F.cohort == c) & (F.response == resp)][q].dropna() * 100
+            v = F[(F.cohort == c) & (F.response == resp)][q2].dropna()
+            v = v - F[F.cohort == c][q2].median()            # centre per cohort (units differ between cohorts)
             x0 = i * 2.4 + j * 0.9
             ax[1].boxplot(v, positions=[x0], widths=0.6, showfliers=False, medianprops=dict(color="black", lw=1.6))
             ax[1].scatter(x0 + r.uniform(-0.15, 0.15, len(v)), v, s=9, color=col, alpha=0.7)
     ax[1].set_xticks([i * 2.4 + 0.45 for i in range(4)], [c.capitalize() for c in COHORTS])
-    ax[1].set(ylabel="estimated memory-like share of CD8 (%)", title="Bulk cohorts: responders (blue) vs non-responders (red)")
-    m = met[met.quantity == q]
-    yy = np.arange(len(m))[::-1]
-    ax[2].errorbar(m.AUROC, yy, xerr=[m.AUROC - m.CI_low, m.CI_high - m.AUROC], fmt="o", color="#14213D", capsize=3)
+    ax[1].set(ylabel="state-marker score (centred per cohort)", title="Bulk cohorts: responders (blue) vs non-responders (red)")
+    for k, (qq, col, lab_) in enumerate([(q2, "#14213D", "state-marker score"), (q, "#8a8a8a", "deconvolved share")]):
+        m = met[met.quantity == qq]
+        yy = np.arange(len(m))[::-1] + (0.15 if k == 0 else -0.15)
+        ax[2].errorbar(m.AUROC, yy, xerr=[(m.AUROC - m.CI_low).clip(lower=0), (m.CI_high - m.AUROC).clip(lower=0)], fmt="o", color=col, capsize=3, label=lab_)
     ax[2].axvline(0.5, ls="--", c="grey", lw=0.8)
-    ax[2].set_yticks(yy, [c.split(" (")[0].capitalize() for c in m.cohort])
-    ax[2].set(xlim=(0.1, 1.0), xlabel="AUROC (95% CI)", title="Memory-like share of CD8 vs response")
+    ax[2].set_yticks(np.arange(5)[::-1], [c.split(" (")[0].capitalize() for c in met[met.quantity == q].cohort])
+    ax[2].set(xlim=(0.1, 1.0), xlabel="AUROC (95% CI)", title="Memory-like vs exhausted CD8 and response")
+    ax[2].legend(fontsize=8, loc="lower right")
     for a in ax:
         a.spines[["top", "right"]].set_visible(False)
     fig.tight_layout()
