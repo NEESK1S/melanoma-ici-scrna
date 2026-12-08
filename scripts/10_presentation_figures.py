@@ -37,11 +37,11 @@ def p1_design(out):
     fig, ax = plt.subplots(figsize=(13, 2.9))
     ax.axis("off")
     boxes = [
-        ("Discover", "Single-cell RNA-seq\n19 pretreatment biopsies\n(Sade-Feldman 2018)", "#dbe7fb"),
-        ("Compress", "LASSO logistic regression\nleave-one-patient-out CV\n→ 5-gene signature", "#dbe7fb"),
-        ("Freeze", "Gene list locked\n12 Nov 2026\nno refitting after", "#fde9c8"),
-        ("Validate", "4 bulk RNA-seq cohorts\n236 patients\nvs Ayers / CD8A", "#e3f1e0"),
-        ("Explain", "Pre-registered\nLTB + CCR7 test;\nleave-one-cohort-out", "#efe3f6"),
+        ("Discover", "Single-cell RNA-seq\n19 pretreatment biopsies\ncell states vs response", "#dbe7fb"),
+        ("Align", "Estimate the same\nCD8 states in bulk\n(markers, deconvolution)", "#e3f1e0"),
+        ("Validate", "4 bulk RNA-seq cohorts\n236 patients\nresponders vs non-responders", "#e3f1e0"),
+        ("Model", "L1 logistic regression\n5-gene signature\nfrozen, then tested", "#dbe7fb"),
+        ("Interpret", "T-cell state vs\nT-cell abundance;\ncohort differences", "#efe3f6"),
     ]
     w, h, gap = 0.15, 0.74, 0.05
     for i, (t, body, col) in enumerate(boxes):

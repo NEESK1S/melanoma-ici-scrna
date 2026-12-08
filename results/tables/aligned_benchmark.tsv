@@ -1,0 +1,24 @@
+version	quantity	n_biopsies	spearman	discovery_AUROC_pre
+all markers (main)	memory-like share of CD8 (primary)	48	0.7131489177429193	0.8333333333333334
+all markers (main)	fraction: B	48	0.8428246019947716	
+all markers (main)	fraction: CD4_T	48	0.23312017051005965	
+all markers (main)	fraction: CD8_exhausted	48	0.7390195179723886	
+all markers (main)	fraction: CD8_memory_like	48	0.6805207758836639	
+all markers (main)	fraction: DC	48	0.8152659593950732	
+all markers (main)	fraction: Myeloid	48	0.8711199652628482	
+all markers (main)	fraction: NK	48	0.8429363032509657	
+all markers (main)	fraction: Plasma	48	0.5108713345094491	
+all markers (main)	fraction: T_mixed	48	0.689846469728466	
+all markers (main)	fraction: Treg	48	0.6724295677754215	
+immune-filter variant (not adopted)	memory-like share of CD8 (primary)	48	0.40411824316814143	
+immune-filter variant (not adopted)	fraction: B	48	0.9218811043869534	
+immune-filter variant (not adopted)	fraction: CD4_T	48	0.3758546896602451	
+immune-filter variant (not adopted)	fraction: CD8_exhausted	48	0.7672424287668582	
+immune-filter variant (not adopted)	fraction: CD8_memory_like	48	0.5618026486014336	
+immune-filter variant (not adopted)	fraction: DC	48	0.8105081643400447	
+immune-filter variant (not adopted)	fraction: Myeloid	48	0.9203839064041264	
+immune-filter variant (not adopted)	fraction: NK	48	0.8157079494586306	
+immune-filter variant (not adopted)	fraction: Plasma	48	0.4419601031652154	
+immune-filter variant (not adopted)	fraction: T_mixed	48	0.7901490087518606	
+immune-filter variant (not adopted)	fraction: Treg	48	0.7753242848982729	
+state-marker score	memory-like share of CD8 (primary)	48	0.6972427268779853	0.9444444444444445

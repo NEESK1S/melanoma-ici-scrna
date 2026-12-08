@@ -274,7 +274,7 @@ def main() -> None:
     ax[2].axvline(0.5, ls="--", c="grey", lw=0.8)
     ax[2].set_yticks(np.arange(5)[::-1], [c.split(" (")[0].capitalize() for c in met[met.quantity == q].cohort])
     ax[2].set(xlim=(0.1, 1.0), xlabel="AUROC (95% CI)", title="Memory-like vs exhausted CD8 and response")
-    ax[2].legend(fontsize=8, loc="lower right")
+    ax[2].legend(fontsize=8, loc="upper right")
     for a in ax:
         a.spines[["top", "right"]].set_visible(False)
     fig.tight_layout()
