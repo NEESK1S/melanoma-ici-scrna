@@ -39,7 +39,7 @@ def p1_design(out):
     boxes = [
         ("Discover", "Single-cell RNA-seq\n19 pretreatment biopsies\ncell states vs response", "#dbe7fb"),
         ("Align", "Estimate the same\nCD8 states in bulk\n(markers, deconvolution)", "#e3f1e0"),
-        ("Validate", "4 bulk RNA-seq cohorts\n236 patients\nresponders vs non-responders", "#e3f1e0"),
+        ("Validate", "4 bulk RNA-seq cohorts\n236 patients\ncompare by response", "#e3f1e0"),
         ("Model", "L1 logistic regression\n5-gene signature\nfrozen, then tested", "#dbe7fb"),
         ("Interpret", "T-cell state vs\nT-cell abundance;\ncohort differences", "#efe3f6"),
     ]
