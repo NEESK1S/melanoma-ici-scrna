@@ -1,0 +1,17 @@
+# Final report drafts
+
+| File | What it is |
+|---|---|
+| `Final_Report_First_Draft.pdf` | First draft of the final report (2026-12-08). Use this one to check page count. |
+| `Final_Report_First_Draft.docx` | Same draft in Word, for editing. |
+
+Status: draft, not for submission. Sections 1-5 are on pages 1-5; references and statements are on page 6.
+
+When a new version is made, add it as `Final_Report_Second_Draft.*` and so on; do not overwrite an earlier draft.
+
+Open checks before submission (due 12/14 on Canvas, max 5 pages):
+1. Check every number against the tables in `results/tables/`.
+2. Confirm the three references without a DOI (Tibshirani 1996; Meinshausen and Buhlmann 2010; Pedregosa 2011).
+3. Both authors approve the contributions and AI-use statements.
+4. Ask the TA whether the reference page counts toward the 5-page limit.
+5. Remove the draft banner on page 1.
