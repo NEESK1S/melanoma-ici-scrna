@@ -21,6 +21,14 @@ Method
   benchmark : leave-one-patient-out on the discovery data: reference built without a patient, that patient's
               biopsy pseudobulk deconvolved, estimate compared with the true (labelled) proportion
 
+Amendment (2026-12-08, made after the first run, using no response labels): in whole-tumour samples the
+first run estimated a memory-like CD8 fraction of exactly zero in most patients, because some marker genes
+are also expressed by tumour or stromal cells, which the immune-only reference does not contain. The
+markers are therefore restricted to immune-specific genes: genes whose bulk expression correlates with the
+pan-immune gene PTPRC (CD45) (Spearman >= 0.3 in at least three of the four cohorts). This filter and its
+check (share of samples with a defined estimate) do not use response. Both versions are saved; the
+unfiltered run is kept as "v1 (all markers)".
+
 Output: results/tables/aligned_benchmark.tsv, aligned_fractions.tsv, aligned_metrics.tsv,
         results/figures/fig13_aligned_validation.png
 """
@@ -47,13 +55,15 @@ COHORTS = ["hugo", "riaz", "gide", "liu"]
 MEM, EXH = "CD8_memory_like", "CD8_exhausted"
 
 
-def pick_markers(ref: pd.DataFrame, n: int) -> dict[str, list[str]]:
-    """ref: genes x states, linear. Most specific genes per state."""
+def pick_markers(ref: pd.DataFrame, n: int, allowed=None) -> dict[str, list[str]]:
+    """ref: genes x states, linear. Most specific genes per state (optionally among `allowed` genes)."""
     lg = np.log2(ref + 1)
     out = {}
     for s in ref.columns:
         other = lg.drop(columns=s).max(axis=1)
         spec = (lg[s] - other)[ref[s] >= MIN_TPM]
+        if allowed is not None:
+            spec = spec[spec.index.isin(allowed)]
         out[s] = spec.nlargest(n).index.tolist()
     return out
 
@@ -106,6 +116,11 @@ def main() -> None:
     X = X[:, gi]
     log.info("genes shared by single-cell data and all four bulk cohorts: %d", len(common))
 
+    # label-blind immune-specific gene set: tracks PTPRC (CD45) across samples in >= 3 of 4 bulk cohorts
+    votes = sum(((expr[c].loc[common].T.rank().corrwith(expr[c].loc["PTPRC"].rank())) >= 0.3).astype(int) for c in COHORTS)
+    immune = set(votes.index[votes >= 3])
+    log.info("immune-specific genes (track PTPRC in >= 3 cohorts): %d of %d", len(immune), len(common))
+
     # sums per (biopsy, state) so any leave-one-patient-out reference is cheap
     grp = lab["sample"].astype(str) + "|" + lab["cell_state"].astype(str)
     codes, uniq = pd.factorize(grp)
@@ -126,31 +141,37 @@ def main() -> None:
     # ---------- benchmark: leave-one-patient-out on discovery biopsies ----------
     true_n = cnt.groupby([g_sample, g_state]).sum().unstack(fill_value=0).reindex(columns=states, fill_value=0)
     true_fr = true_n.div(true_n.sum(axis=1), axis=0)
-    est_rows = []
-    for pat in sorted(samp_pat.unique()):
-        ref = reference(pat)
-        mk = pick_markers(ref, N_MARK)
-        smps = samp_pat.index[samp_pat == pat]
-        pb = pd.DataFrame({s: sums[(g_sample == s).to_numpy()].sum() / cnt[(g_sample == s).to_numpy()].sum() for s in smps})
-        est_rows.append(deconvolve(ref, mk, pb))
-    est = pd.concat(est_rows).loc[true_fr.index]
-    bench = [{"quantity": "memory-like share of CD8 (primary)", "n_biopsies": len(est),
-              "spearman": spearmanr(mem_share(est), mem_share(true_fr), nan_policy="omit")[0]}]
-    for s in states:
-        bench.append({"quantity": f"fraction: {s}", "n_biopsies": len(est),
-                      "spearman": spearmanr(est[s], true_fr[s])[0]})
+    VERSIONS = {"immune-specific markers (main)": immune, "v1 (all markers)": None}
+    bench, est_by = [], {}
+    for ver, allowed in VERSIONS.items():
+        est_rows = []
+        for pat in sorted(samp_pat.unique()):
+            ref = reference(pat)
+            mk = pick_markers(ref, N_MARK, allowed)
+            smps = samp_pat.index[samp_pat == pat]
+            pb = pd.DataFrame({s: sums[(g_sample == s).to_numpy()].sum() / cnt[(g_sample == s).to_numpy()].sum() for s in smps})
+            est_rows.append(deconvolve(ref, mk, pb))
+        est = pd.concat(est_rows).loc[true_fr.index]
+        est_by[ver] = est
+        bench.append({"version": ver, "quantity": "memory-like share of CD8 (primary)", "n_biopsies": len(est),
+                      "spearman": spearmanr(mem_share(est), mem_share(true_fr), nan_policy="omit")[0]})
+        for s in states:
+            bench.append({"version": ver, "quantity": f"fraction: {s}", "n_biopsies": len(est),
+                          "spearman": spearmanr(est[s], true_fr[s])[0]})
+    est = est_by["immune-specific markers (main)"]
     bench = pd.DataFrame(bench)
     bench.to_csv(tabs / "aligned_benchmark.tsv", sep="\t", index=False)
     log.info("benchmark (leave-one-patient-out, discovery pseudobulk):\n%s", bench.round(2).to_string(index=False))
 
     # ---------- bulk cohorts ----------
     ref = reference()
-    mk = pick_markers(ref, N_MARK)
+    mk = pick_markers(ref, N_MARK, immune)
+    mk_v1 = pick_markers(ref, N_MARK)
     pd.DataFrame([(s, g) for s, v in mk.items() for g in v], columns=["cell_state", "gene"]).to_csv(
         tabs / "aligned_marker_genes.tsv", sep="\t", index=False)
     # within-CD8 contrast for the unit-free sensitivity score
     lg = np.log2(ref + 1)
-    okm = (ref[[MEM, EXH]].max(axis=1) >= MIN_TPM)
+    okm = (ref[[MEM, EXH]].max(axis=1) >= MIN_TPM) & ref.index.isin(immune)
     d = (lg[MEM] - lg[EXH])[okm]
     up, down = d.nlargest(20).index.tolist(), d.nsmallest(20).index.tolist()
     log.info("log-ratio markers: memory-like %s ... ; exhausted %s ...", up[:8], down[:8])
@@ -158,13 +179,14 @@ def main() -> None:
     labels = pd.read_csv(bulk / "bulk_labels.tsv", sep="\t")
     fr_all, rows = [], []
     quantities = {"memory-like share of CD8 (primary)": +1, "CD8 exhausted fraction": -1, "B-cell fraction": +1,
-                  "marker log-ratio memory/exhausted (sensitivity)": +1}
+                  "marker log-ratio memory/exhausted (sensitivity)": +1, "memory-like share of CD8, v1 (all markers)": +1}
     for c in COHORTS:
         L = labels[labels.cohort == c].set_index("patient")
         L = L[L.response.isin(["R", "NR"])]
         E = expr[c].loc[common, L.index]
         fr = deconvolve(ref, mk, np.power(2.0, E) - 1)
         fr["memory-like share of CD8 (primary)"] = mem_share(fr)
+        fr["memory-like share of CD8, v1 (all markers)"] = mem_share(deconvolve(ref, mk_v1, np.power(2.0, E) - 1))
         fr["CD8 exhausted fraction"] = fr[EXH]
         fr["B-cell fraction"] = fr["B"]
         fr["marker log-ratio memory/exhausted (sensitivity)"] = E.loc[up].mean() - E.loc[down].mean()
@@ -178,7 +200,7 @@ def main() -> None:
             lo, hi = boot_auc(y[ok], v[ok], nb, rng)
             p = mannwhitneyu(v[ok][y[ok] == 1], v[ok][y[ok] == 0], alternative="two-sided")[1]
             rows.append({"cohort": c, "quantity": q, "expected_direction": "higher in R" if sign > 0 else "lower in R",
-                         "n": int(ok.sum()), "median_R": np.median(v[ok][y[ok] == 1]), "median_NR": np.median(v[ok][y[ok] == 0]),
+                         "n": int(ok.sum()), "n_undefined": int((~ok).sum()), "share_zero": float(np.mean(v[ok] == 0)), "median_R": np.median(v[ok][y[ok] == 1]), "median_NR": np.median(v[ok][y[ok] == 0]),
                          "AUROC": a, "CI_low": lo, "CI_high": hi, "mannwhitney_p": p})
     F = pd.concat(fr_all)
     F.to_csv(tabs / "aligned_fractions.tsv", sep="\t")
