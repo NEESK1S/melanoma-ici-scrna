@@ -52,6 +52,9 @@ def load():
     X, y = {}, {}
     for c, e in expr.items():
         l = lab[lab.cohort == c].drop_duplicates("sample").set_index("sample")
+        # one Hugo biopsy is named by patient in the expression file (Pt27) and by sample in the labels (Pt27A)
+        by_patient = lab[lab.cohort == c].drop_duplicates("patient").set_index("patient")["sample"]
+        e = e.rename(columns={x: by_patient[x] for x in e.columns if x not in l.index and x in by_patient.index})
         s = [x for x in e.columns if x in l.index]
         X[c] = e.loc[common, s].T.astype(float)
         y[c] = (l.loc[s, "response"] == "R").astype(int).to_numpy()
@@ -156,6 +159,17 @@ def main():
     print(summ.to_string(index=False))
     print("\nbest by balanced accuracy:", best.method, int(best.n_genes), best.balanced_accuracy)
     print("CHOSEN (one-standard-error rule, fewest genes):", chosen.method, int(chosen.n_genes))
+
+    # ---- sensitivity (does not change the choice): larger gene lists for the chosen method, same folds ---
+    big = []
+    for f, (tr, te) in enumerate(cv.split(Xd, yd)):
+        order = METHODS[chosen.method](Xd[tr], yd[tr])
+        for k in (200, 500, 1000, len(genes)):
+            p = classifier().fit(Xd[tr][:, order[:k]], yd[tr]).predict_proba(Xd[te][:, order[:k]])[:, 1]
+            big.append({"fold": f, "method": chosen.method, "n_genes": k, **metrics(yd[te], p)})
+    big = pd.DataFrame(big).groupby(["method", "n_genes"])[M].mean().round(3).reset_index()
+    big.to_csv(OUT / "bulkdisc_cv_larger_gene_lists.tsv", sep="\t", index=False)
+    print("\nsensitivity, larger gene lists (not used for selection):\n", big.to_string(index=False))
 
     # ---- refit on all of Liu, freeze, test once ------------------------------------------------------
     order = METHODS[chosen.method](Xd, yd)[: int(chosen.n_genes)]
