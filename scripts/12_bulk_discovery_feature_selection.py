@@ -76,9 +76,9 @@ def _rank_path(X, y, penalty, l1_ratio=None):
     last = np.zeros(X.shape[1])
     for i, C in enumerate(C_PATH):
         if penalty == "l1":
-            m = LogisticRegression(penalty="l1", C=C, solver="liblinear", class_weight="balanced", max_iter=2000)
+            m = LogisticRegression(penalty="l1", C=C, solver="liblinear", class_weight="balanced", max_iter=2000, random_state=SEED)
         else:
-            m = LogisticRegression(penalty="elasticnet", l1_ratio=l1_ratio, C=C, solver="saga", class_weight="balanced", max_iter=300, tol=1e-3)
+            m = LogisticRegression(penalty="elasticnet", l1_ratio=l1_ratio, C=C, solver="saga", class_weight="balanced", max_iter=300, tol=1e-3, random_state=SEED)
         m.fit(X, y)
         coef = np.abs(m.coef_.ravel())
         entry = np.where((coef > 0) & np.isinf(entry), i, entry)
@@ -103,7 +103,7 @@ def rank_rf(X, y):
 
 def rank_rfe(X, y):
     pre = rank_ttest(X, y)[:500]                 # RFE on the 500 strongest univariate genes (speed), inside the fold
-    r = RFE(LinearSVC(C=0.01, class_weight="balanced", max_iter=5000), n_features_to_select=1, step=0.1).fit(X[:, pre], y)
+    r = RFE(LinearSVC(C=0.01, class_weight="balanced", max_iter=5000, random_state=SEED), n_features_to_select=1, step=0.1).fit(X[:, pre], y)
     return pre[np.argsort(r.ranking_, kind="stable")]
 
 
