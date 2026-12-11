@@ -4,6 +4,8 @@
 |---|---|
 | `Final_Report_First_Draft.pdf` | First draft of the final report (2026-12-08). Use this one to check page count. |
 | `Final_Report_First_Draft.docx` | Same draft in Word, for editing. |
+| `Final_Report_Second_Draft.pdf` | Second draft (2026-12-11), restructured after the Dec 11 meeting: Liu = discovery, Hugo/Riaz/Gide = validation, single-cell = exploratory; five feature-selection methods compared in parallel. **Current version.** |
+| `Final_Report_Second_Draft.docx` | Same draft in Word, for editing. |
 
 Status: draft, not for submission. Sections 1-5 are on pages 1-5; references and statements are on page 6.
 
