@@ -1,4 +1,4 @@
 cohort	n	responders	accuracy	accuracy_lo	accuracy_hi	sensitivity	sensitivity_lo	sensitivity_hi	specificity	specificity_lo	specificity_hi	balanced_accuracy	balanced_accuracy_lo	balanced_accuracy_hi	AUROC	AUROC_lo	AUROC_hi
-hugo	26	14	0.269	0.115	0.462	0.286	0.071	0.5	0.25	0.0	0.5	0.268	0.113	0.452	0.363	0.137	0.589
-riaz	51	10	0.51	0.373	0.647	0.4	0.1	0.7	0.537	0.39	0.683	0.468	0.306	0.641	0.434	0.227	0.641
-gide	41	19	0.585	0.439	0.732	0.474	0.263	0.684	0.682	0.5	0.864	0.578	0.431	0.725	0.677	0.502	0.835
+hugo	26	14	0.346	0.192	0.538	0.357	0.143	0.643	0.333	0.083	0.583	0.345	0.185	0.536	0.405	0.19	0.643
+riaz	51	10	0.608	0.471	0.745	0.5	0.2	0.8	0.634	0.488	0.78	0.567	0.405	0.741	0.534	0.324	0.724
+gide	41	19	0.61	0.463	0.756	0.632	0.421	0.842	0.591	0.409	0.773	0.611	0.457	0.758	0.699	0.524	0.852

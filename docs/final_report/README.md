@@ -4,8 +4,10 @@
 |---|---|
 | `Final_Report_First_Draft.pdf` | First draft of the final report (2026-12-08). Use this one to check page count. |
 | `Final_Report_First_Draft.docx` | Same draft in Word, for editing. |
-| `Final_Report_Second_Draft.pdf` | Second draft (2026-12-11), restructured after the Dec 11 meeting: Liu = discovery, Hugo/Riaz/Gide = validation, single-cell = exploratory; five feature-selection methods compared in parallel. **Current version.** |
+| `Final_Report_Second_Draft.pdf` | Second draft (2026-12-11), restructured after the Dec 11 meeting: Liu = discovery, Hugo/Riaz/Gide = validation, single-cell = exploratory; five feature-selection methods compared in parallel. Superseded. |
 | `Final_Report_Second_Draft.docx` | Same draft in Word, for editing. |
+| `Final_Report_Third_Draft.pdf` | Third draft (2026-12-11): same design, method list aligned with the lectures and Homework 3 (8 methods in the filter / wrapper / embedded families, 20 gene-list sizes, stability). **Current version.** |
+| `Final_Report_Third_Draft.docx` | Same draft in Word, for editing. |
 
 Status: draft, not for submission. Sections 1-5 are on pages 1-5; references and statements are on page 6.
 

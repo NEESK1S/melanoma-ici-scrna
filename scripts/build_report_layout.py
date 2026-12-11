@@ -66,7 +66,7 @@ for k, wd in ((0, 6.6), (1, 6.9)):
     sh = d.inline_shapes[k]; rr = sh.height / sh.width; sh.width = Inches(wd); sh.height = int(Inches(wd) * rr)
 def border(el, name, sz):
     b = OxmlElement('w:' + name); b.set(qn('w:val'), 'single' if sz else 'nil'); b.set(qn('w:sz'), str(sz)); b.set(qn('w:space'), '0'); b.set(qn('w:color'), '000000'); el.append(b)
-WIDTHS = [[1.25, 0.85, 1.75, 0.75, 2.4], [2.7, 0.6, 0.9, 0.95, 0.95, 0.9], [1.5, 1.4, 1.35, 1.35, 1.4]]
+WIDTHS = [[1.25, 0.85, 1.75, 0.75, 2.4], [0.8, 1.9, 0.5, 0.75, 0.8, 0.8, 0.65, 0.7], [1.5, 1.4, 1.35, 1.35, 1.4]]
 for t, widths in zip(d.tables, WIDTHS):
     t.autofit = False; tblPr = t._tbl.tblPr
     w = tblPr.find(qn('w:tblW')); w.set(qn('w:w'), str(int(sum(widths) * 1440))); w.set(qn('w:type'), 'dxa')

@@ -23,7 +23,10 @@ OUT = ROOT / "results" / "tables"
 
 
 def main():
-    frozen = pd.read_csv(OUT / "bulkdisc_frozen_model.tsv", sep="\t")
+    src = sys.argv[1] if len(sys.argv) > 1 else "bulkdisc_frozen_model.tsv"      # gene table with columns gene, higher_in
+    tag = sys.argv[2] if len(sys.argv) > 2 else "bulkdisc_genes"
+    frozen = pd.read_csv(OUT / src, sep="\t")
+    if "coefficient" not in frozen: frozen["coefficient"] = np.nan
     X, cells, genes, _ = read_expression(ROOT / "data/raw/sade_feldman/GSE120575_Sade_Feldman_melanoma_single_cells_TPM_GEO.txt.gz", min_cells=10)
     lab = pd.read_csv(OUT / "cell_states.tsv", sep="\t", index_col=0).reindex(cells)
     gi = {g: i for i, g in enumerate(genes)}
@@ -49,10 +52,13 @@ def main():
         ps.append(round(mannwhitneyu(r, n).pvalue, 3))
     summ["singlecell_higher_in"], summ["singlecell_p"] = dirs, ps
     summ["direction_agrees"] = summ.bulk_higher_in == summ.singlecell_higher_in
-    mean.round(3).to_csv(OUT / "bulkdisc_genes_by_cell_state_mean.tsv", sep="\t")
-    frac.round(3).to_csv(OUT / "bulkdisc_genes_by_cell_state_frac.tsv", sep="\t")
-    summ.to_csv(OUT / "bulkdisc_genes_singlecell_summary.tsv", sep="\t")
-    print(summ.to_string())
+    mean.round(3).to_csv(OUT / f"{tag}_by_cell_state_mean.tsv", sep="\t")
+    frac.round(3).to_csv(OUT / f"{tag}_by_cell_state_frac.tsv", sep="\t")
+    summ.to_csv(OUT / f"{tag}_singlecell_summary.tsv", sep="\t")
+    print(summ.head(12).to_string())
+    ex = summ[summ.max_frac_any_state >= 0.10]
+    print("\nexpressed genes by top state:", ex.top_cell_state.value_counts().to_dict(), "| bulk direction among expressed:", ex.bulk_higher_in.value_counts().to_dict(),
+          "| direction agrees among expressed:", int(ex.direction_agrees.sum()), "of", len(ex), "| bulk direction all:", summ.bulk_higher_in.value_counts().to_dict())
     print("\ntop cell state counts:\n", summ.top_cell_state.value_counts().to_string())
     print("\ngenes expressed in >=10% of cells of some immune state:", int((summ.max_frac_any_state >= 0.10).sum()), "of", len(summ))
     print("direction agrees (bulk vs single-cell patient means):", int(summ.direction_agrees.sum()), "of", len(summ), "| pretreatment patients:", len(pm), dict(resp.value_counts()))
