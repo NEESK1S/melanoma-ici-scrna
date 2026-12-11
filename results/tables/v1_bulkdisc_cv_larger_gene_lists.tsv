@@ -1,0 +1,5 @@
+method	n_genes	accuracy	sensitivity	specificity	balanced_accuracy	AUROC
+Univariate t-test filter	200	0.635	0.519	0.713	0.616	0.646
+Univariate t-test filter	500	0.619	0.478	0.715	0.596	0.624
+Univariate t-test filter	1000	0.607	0.464	0.704	0.584	0.617
+Univariate t-test filter	2000	0.603	0.456	0.702	0.579	0.612

@@ -1,0 +1,26 @@
+method	n_genes	accuracy	sensitivity	specificity	balanced_accuracy	AUROC	balanced_accuracy_se	chosen
+Elastic net logistic regression	5	0.551	0.51	0.577	0.544	0.559	0.0145	False
+Elastic net logistic regression	10	0.57	0.506	0.614	0.56	0.585	0.0142	False
+Elastic net logistic regression	20	0.59	0.508	0.645	0.576	0.599	0.014	False
+Elastic net logistic regression	50	0.595	0.505	0.657	0.581	0.617	0.0148	False
+Elastic net logistic regression	100	0.599	0.51	0.66	0.585	0.619	0.0135	False
+L1-penalised logistic regression	5	0.571	0.539	0.593	0.566	0.593	0.0137	False
+L1-penalised logistic regression	10	0.565	0.522	0.594	0.558	0.573	0.0138	False
+L1-penalised logistic regression	20	0.579	0.507	0.629	0.568	0.603	0.0162	False
+L1-penalised logistic regression	50	0.582	0.524	0.623	0.573	0.608	0.0145	False
+L1-penalised logistic regression	100	0.59	0.533	0.631	0.582	0.605	0.0145	False
+Random forest importance	5	0.576	0.528	0.607	0.568	0.605	0.014	False
+Random forest importance	10	0.609	0.54	0.655	0.598	0.621	0.0167	False
+Random forest importance	20	0.6	0.517	0.656	0.587	0.616	0.0128	False
+Random forest importance	50	0.597	0.512	0.656	0.584	0.594	0.0133	False
+Random forest importance	100	0.601	0.502	0.669	0.585	0.612	0.0141	False
+Recursive feature elimination (linear SVM)	5	0.583	0.542	0.612	0.577	0.584	0.0151	False
+Recursive feature elimination (linear SVM)	10	0.557	0.503	0.593	0.548	0.587	0.0143	False
+Recursive feature elimination (linear SVM)	20	0.586	0.538	0.62	0.579	0.621	0.0133	False
+Recursive feature elimination (linear SVM)	50	0.579	0.534	0.611	0.573	0.6	0.0138	False
+Recursive feature elimination (linear SVM)	100	0.59	0.527	0.633	0.58	0.604	0.0142	False
+Univariate t-test filter	5	0.577	0.502	0.627	0.564	0.581	0.0129	False
+Univariate t-test filter	10	0.593	0.499	0.657	0.578	0.583	0.0123	False
+Univariate t-test filter	20	0.581	0.484	0.647	0.565	0.582	0.0146	False
+Univariate t-test filter	50	0.616	0.518	0.682	0.6	0.621	0.0118	False
+Univariate t-test filter	100	0.637	0.518	0.718	0.618	0.649	0.0128	True
