@@ -1,105 +1,121 @@
-# Handoff: modelling done → interpretation (Jimmy → Ivy)
+# Handoff for Ivy: the redo after the Dec 11 meeting
 
-Everything below is final, frozen on 2026-11-16 and reproducible with `python scripts/run_all.py --from 1`.
-Read `docs/STEP4_RESULTS.md` (model) and `docs/STEP7_RESULTS.md` (validation) for full numbers.
+Updated 2026-12-12. This replaces the November handoff (the old version is in the git history).
+The report is due **Dec 14** on Canvas, 5 pages maximum.
 
-## 0. Your tasks and timeline (handed over 2026-11-18)
+## 1. What changed, in short
 
-Modelling, validation and all figures are finished and frozen; every main-pipeline number is in `results/tables/`.
-Your two analyses in `docs/bulk_validation_extensions/` (state vs T-cell abundance; within- vs cross-cohort) are merged and now
-feed the interpretation: they show the LTB/CCR7 score largely tracks T-cell abundance in bulk. Ask Jimmy if a
-number seems missing or inconsistent.
+| | Before Dec 11 | Now |
+|---|---|---|
+| Discovery data | Single-cell (Sade-Feldman, 19 patients) | **Liu bulk cohort (118 patients)** |
+| Validation data | Hugo, Riaz, Gide, Liu | **Hugo, Riaz, Gide** (118 patients) |
+| Single-cell data | Discovery | **Exploratory only** |
+| Feature selection | L1 logistic regression only | **8 methods compared side by side** |
+| Number of genes | 5 (fixed panel rule) | **20 sizes tried (5 to 100)**; the data chose 5 |
+| Metrics | AUROC | **Accuracy, sensitivity, specificity** (plus AUROC) |
+| Main model | 5-gene LASSO signature from single cells | **5-gene Spearman-filter signature from Liu** |
 
-**One gap to close first:** the scripts behind `docs/bulk_validation_extensions/` are not in the repo yet, so those tables can't be
-regenerated. Please add them (e.g. `scripts/analysis/`) with a one-line run command in `docs/bulk_validation_extensions/README.md`;
-the report's reproducibility section needs every figure to be regenerable.
+Why: Dr. Wu asked for (a) Liu as discovery and the other bulk cohorts as validation, with single-cell
+as an exploratory path; (b) several feature-selection methods, not only L1; (c) different numbers of
+genes; (d) comparison by accuracy, sensitivity and specificity, run in parallel.
+The methods were then aligned with Lectures 9–14 and Homework 3.
 
-| # | Task | Output | Target date |
+## 2. What to read, in this order
+
+1. `docs/final_report/Final_Report_Third_Draft.pdf` — the current report.
+2. `README.md` — the same story with tables.
+3. `scripts/12_bulk_discovery_feature_selection.py` — the main analysis. The docstring at the top
+   explains the design and where each method comes from in the course.
+4. `scripts/13_singlecell_exploratory.py` — the single-cell check of the signature genes.
+5. `results/tables/bulkdisc_*` — the numbers (section 4 below maps report numbers to files).
+
+## 3. The story in six sentences
+
+1. In Liu, eight feature-selection methods (three filters, one wrapper, four embedded) at twenty
+   gene-list sizes all performed modestly: cross-validated accuracy 0.52 to 0.62.
+2. The pre-set rule (best balanced accuracy; among near-ties the fewest genes) chose the Spearman
+   correlation filter with 5 genes: accuracy 0.61, sensitivity 0.53, specificity 0.66.
+3. The five genes are CDON, UNC80, RIMS2, MYRF (higher in non-responders) and ATPIF1 (higher in responders).
+4. Frozen and applied to the three validation cohorts: accuracy 0.55, sensitivity 0.51, specificity
+   0.57. Riaz and Gide reach 0.61 but their confidence intervals include 0.5; Hugo is below chance (0.35).
+5. In single-cell data, four of the five genes are almost never detected in immune cells, so the
+   bulk signature is mostly a tumour-tissue signal, not a T-cell-state signal.
+6. The T-cell-state difference that is clear in single cells (memory-like CD8 share 77% vs 38%) is
+   weak when measured in bulk (AUROC 0.58).
+
+## 4. Please check: every number in the report against its table
+
+| Report section | Number | File in `results/tables/` |
+|---|---|---|
+| 3.1 | 16,517 shared genes; 5,000 analysed | `bulkdisc_chosen.json` (`n_genes_common`, `n_genes_analysed`) |
+| 4.1, Table 2 | Ranges over 160 combinations; best size per method; stability | `bulkdisc_cv_summary.tsv` |
+| 4.1 | Chosen model: Spearman, 5 genes, 0.61 / 0.53 / 0.66 / 0.63 | `bulkdisc_cv_summary.tsv` (row with `chosen = True`) |
+| 4.1 | Five genes, direction, selection frequency 44% to 80% | `bulkdisc_frozen_model.tsv` |
+| 4.1 | Larger lists (150 to 500 genes): accuracy 0.61 to 0.63 | `bulkdisc_cv_larger_gene_lists.tsv` |
+| 4.2, Table 3 | Validation per cohort with confidence intervals | `bulkdisc_validation.tsv` |
+| 4.2 | All three cohorts together: 0.55 / 0.51 / 0.57 / 0.57 | `bulkdisc_chosen.json` (`pooled_validation`) |
+| 4.3 | Five genes in immune cells (≤ 2%; ATPIF1 49%, p = 0.03) | `bulkdisc_genes_singlecell_summary.tsv` |
+| 4.3 | Top 100 genes: 99 measured, 61 not expressed, 15 of 38 agree | `bulkdisc_top100_singlecell_summary.tsv` |
+| 4.4 | Memory-like share 77% vs 38%, q = 0.025 | `state_association_pre.tsv` |
+| 4.4 | State-marker score, AUROC 0.58 (0.49 to 0.66) | `aligned_metrics.tsv` |
+| Limitation 4 | First version: 100-gene t-test filter, validation accuracy 0.48 | `v1_bulkdisc_chosen.json`, `v1_bulkdisc_validation.tsv` |
+
+Figures: Figure 1 = `results/figures/fig15_design_bulk_discovery.png`,
+Figure 2 = `results/figures/fig14_bulk_discovery_validation.png`.
+
+## 5. Where each method comes from (for the Methods section and for questions)
+
+| Choice | Course source |
+|---|---|
+| Filter / wrapper / embedded families | Lecture 9 |
+| ANOVA F (t-test) filter | Lecture 9; Homework 3 Parts B and D |
+| Mutual information filter | Lectures 9 and 10; Homework 3 Part B |
+| Spearman correlation filter | Lecture 9; correlation ranking in Lecture 12 (van't Veer) |
+| Recursive feature elimination, 5 genes per step | Homework 3 Part D |
+| L1 logistic regression | Lectures 9, 10, 13; Homework 3 Part D |
+| Elastic net | Lecture 14 |
+| Random forest, gradient boosted trees | Lecture 13 |
+| Gene count chosen by cross-validation in steps of 5 | Lecture 12 (van't Veer's 70 genes); Lecture 10 |
+| 5,000 most variable genes first | Homework 3 Part A |
+| Gene selection inside each fold (no selection bias) | Homework 3 Part C |
+| Balanced accuracy; stability by Jaccard similarity | Homework 3 Parts C and D |
+
+## 6. Safe wording
+
+| Claim | Status | Say | Do not say |
 |---|---|---|---|
-| 0 | Commit the scripts behind `docs/bulk_validation_extensions/` | Scripts + run command | Nov 20 |
-| 1 | Confirm with the TAs: slides or poster, presentation length, report page limit, our presentation day (Dec 1 or 3) | Short note to Jimmy | Nov 20 |
-| 2 | Literature: 6–10 papers (Sade-Feldman 2018, Ayers 2017, Hugo 2016, Riaz 2017, Gide 2019, Liu 2019; TLS / B cells in ICI response; TCF7+ progenitor T cells; immunosenescence; CIBERSORTx) | Reference list + 1–2 lines each | Nov 24 |
-| 3 | Slide deck from `docs/PROJECT_SUMMARY.md` §5, using `results/figures/presentation/P1–P8` | Draft deck | Nov 28 |
-| 4 | Rehearsal with Jimmy; time it; practise the Q&A in `PROJECT_SUMMARY.md` §6 | Final deck | Nov 30 |
-| 5 | Report: Introduction / clinical background, Related work, Discussion, Limitations | Draft sections | Dec 6 |
-| 6 | CONSORT-style flow diagram (biopsies/patients → analysis cohorts; counts in `bulk_cohort_status.tsv` and `STEP7_RESULTS.md` §2) | One figure | Dec 6 |
-| 7 | Assemble the full report, check every number against `results/tables/`, references + AI-tool appendix (`docs/ai_tools.md`) | Final PDF | Dec 11 (due Dec 12) |
+| Methods compared in Liu | Cross-validated, honest | "performed similarly and modestly" | "X is the best method" |
+| 5-gene model, accuracy 0.61 | Chosen among near-ties | "selected by a pre-set rule" | "optimal signature" |
+| Validation 0.55 overall | Weak | "partial and inconsistent transfer" | "validated", "predicts response" |
+| Gide AUROC 0.70 | One cohort of three | "the strongest single cohort" | "significant validation" |
+| Tumour-cell origin of the genes | Exploratory, immune cells only | "most likely from tumour or stromal cells" | "tumour genes" as a fact |
+| Memory-like vs exhausted CD8 | Reproduces published work, 19 patients | "agrees with Sade-Feldman et al." | "we discovered" |
 
-Jimmy writes Data, Methods and Results (by Dec 6). Thanksgiving is Nov 26, so plan around it.
+## 7. Two things to know before you review
 
-## 1. The story in five sentences
+1. **The validation cohorts were tested twice on Dec 11.** The first run used five methods chosen
+   without checking the lectures (it chose a 100-gene t-test filter; validation accuracy 0.48).
+   The second run, now in the report, uses the course's methods. Both chose their model from Liu
+   only, with the rule pushed to the repo before the results. The report states this in Limitation 4.
+   Please keep that sentence.
+2. **We decided not to rerun again.** Any further run would be another look at the same validation
+   cohorts. The only reason to rerun is a specific request from Dr. Wu.
 
-1. In single-cell data, responders start treatment with more memory-like and fewer exhausted CD8 T cells
-   (q = 0.025), reproducing Sade-Feldman 2018.
-2. An L1 logistic regression compressed this into 5 genes (LTB, FAM102A, TNRC6B, CCR7 up; GZMH down) with a
-   held-out AUROC of 0.80 [0.56–0.98] on 19 patients, but permutation p = 0.079 (weak).
-3. Scored once on four independent bulk cohorts (236 patients), the signature was at chance (0.50 [0.42–0.59]),
-   and in Gide it was significantly worse than the published Ayers score.
-4. Only LTB and CCR7 pointed the right way everywhere; a pre-registered LTB + CCR7 test on the untouched
-   Riaz cohort gave 0.64 [0.42–0.83]: the right direction, but not significant (only 10 responders).
-5. Models trained on bulk tumours themselves (leave-one-cohort-out) did no better than Ayers (LASSO 0.52,
-   ridge 0.58 vs 0.58), so cohorts disagree with each other regardless of the model.
-6. Conclusion: immune-cell *composition* signals found in sorted cells do not transfer directly to bulk tumour
-   RNA-seq; the memory-like (LTB/CCR7) axis is the one part worth testing in larger cohorts.
+## 8. What is left before Dec 14
 
-## 2. Files you will use
-
-| What | File | Use in report |
+| # | Task | Who |
 |---|---|---|
-| Cell-type map | `results/figures/fig1c_umap_cell_states.png` | Fig 1 |
-| Cell states by response | `results/figures/fig2_state_proportions_by_response.png`, `tables/state_association_pre.tsv` | Fig 2 / Table 1 |
-| Model evaluation (CV) | `fig4_loocv_evaluation.png`, `tables/loocv_metrics.tsv` | Fig 3 |
-| Calibration | `fig4c_calibration.png`, `tables/calibration.tsv` | Supplement |
-| Signature genes × cell states | `fig6_signature_cell_states.png`, `tables/signature_cell_states.tsv` | Interpretation |
-| External ROC curves | `fig7_external_roc.png` | Fig 4 |
-| External forest plot | `fig8_external_forest.png`, `tables/external_metrics.tsv` | Fig 4 / Table 2 (main result) |
-| Survival | `fig9_external_survival.png`, `tables/external_survival.tsv` | Supplement |
-| Single genes (exploratory) | `tables/external_gene_diagnostics.tsv` | Discussion |
-| Pre-registered Riaz test | `fig10_riaz_prereg.png`, `tables/riaz_prereg_*.tsv`, `docs/PREREG_RIAZ.md` | Fig 5 |
-| Clinical cutoff + age subgroups | `fig12_operating_point.png`, `tables/operating_point.tsv`, `tables/age_subgroups.tsv` | Results / Supplement |
-| Leave-one-cohort-out | `fig11_loco.png`, `tables/loco_metrics.tsv`, `loco_genes.tsv`, `docs/PREREG_LOCO.md` | Fig 6 |
-| Clean presentation versions of all of the above | `results/figures/presentation/P1-P8` | Slides |
+| 1 | Read the Introduction and Conclusion; fix wording | Ivy |
+| 2 | Check the numbers in section 4 against the tables | Ivy |
+| 3 | Confirm the two references that have no DOI (Tibshirani 1996; Pedregosa 2011) | Ivy |
+| 4 | Approve the Contributions and AI-use statements | Both |
+| 5 | Ask the TA whether the reference page counts toward the 5 pages | Jimmy |
+| 6 | Send the draft to Dr. Wu and ask whether the design matches what she wanted | Jimmy |
+| 7 | Export the final PDF and submit on Canvas | Jimmy |
 
-## 3. What is validated vs optimistic vs exploratory
+## 9. Earlier work (not in the report)
 
-| Claim | Status | Safe wording |
-|---|---|---|
-| Memory-like vs exhausted CD8 differs by response | Reproduction, FDR-controlled | "replicates" |
-| 5-gene signature AUROC 0.80 | Cross-validated on 19 patients; optimistic | "internal, held-out estimate" |
-| Signature fails in bulk | Primary external test, 4 cohorts | "no evidence of transfer" |
-| LTB/CCR7 consistent | Exploratory, chosen after seeing data | "post-hoc observation" |
-| Riaz LTB+CCR7 0.64 | Pre-registered, not significant | "directionally consistent, not confirmed" |
-| Riaz ipi-progressed 0.82, survival HR 0.65 | Secondary, tiny n | mention only with caveats; never headline |
-| Bulk LOCO models ≈ Ayers | Planned before running, held-out by cohort | "no better than the published score" |
-
-Do **not** write "predicts response", "validated biomarker" or "LTB/CCR7 is a biomarker".
-
-## 4. Interpretation hooks (where your section adds value)
-
-1. **Composition vs infiltration.** Discovery is CD45+ sorted cells, so genes measure *which kind* of immune
-   cell is present. Bulk tumour genes mostly measure *how many* immune cells there are. Ayers/CD8A capture
-   the second; our signature captured the first. Consider proposing deconvolution (e.g. CIBERSORTx) as the fix.
-2. **GZMH flip.** Down in responders inside the immune compartment (effector/exhausted), up in responders in
-   bulk tumour (more T cells overall) — same gene, opposite meaning by context.
-3. **Why LTB/CCR7 survive — and your own answer.** Both mark naive/central-memory and TCF7+ progenitor-like
-   T cells and tertiary lymphoid structures (B cells were also enriched in responders, q = 0.047). Your
-   state-abundance analysis shows that in bulk their score mostly tracks T-cell abundance and adds nothing
-   beyond it, which directly supports hook 1. This is probably the strongest single interpretive result.
-4. **Heterogeneity.** Ayers itself is 0.84 in Gide but ~0.5 in Hugo and Liu: response prediction depends on
-   cohort, prior ipilimumab, biopsy site and response definition.
-5. **What the bulk LASSO picked.** Melanocyte-lineage (DCT, BIRC7) and stromal (COL11A1, MMP9) genes, i.e.
-   tumour composition rather than immunity — a sign it learned cohort differences, not response biology.
-6. **Age.** The signature points the wrong way in patients ≥ 65 (AUROC 0.28 [0.10–0.50], Hugo + Gide only) while
-   Ayers is stable. Possible link: naive/memory T-cell markers (LTB, CCR7) decline with age, so they may track
-   age as much as response. Descriptive, 31 patients; frame as a hypothesis.
-7. **Clinical cutoff.** Set for ≥ 90% sensitivity on discovery, it kept only 67% of responders in new cohorts;
-   19 patients can't set a clinical threshold. Good material for "what would be needed before patient use".
-8. **Clinical framing.** No operating point is usable (sens ≈ spec ≈ 0.5 at the median); what would be needed
-   before clinical use: larger single-cell discovery, purity/deconvolution adjustment, prospective cohort.
-
-## 5. Course-checklist items already covered (cite in Methods)
-
-Patient-level splits (leave-one-patient-out), nested CV, frozen model, external multi-cohort validation,
-bootstrap CIs, paired comparison to a named baseline, FDR, AUROC + AUPRC, sensitivity/specificity/PPV/NPV
-at a stated threshold, calibration, subgroups (sex, prior therapy), survival, leakage audit (independent
-review: no leakage), pre-registration with git timestamps, synthetic-data test, AI-tool log (`docs/ai_tools.md`).
+The original design and your two analyses in `docs/bulk_validation_extensions/` are still in the
+repo and still reproducible; see "Earlier analyses" in `README.md`. Your finding that the LTB/CCR7
+score tracks T-cell abundance in bulk is no longer cited by number, but it supports the same
+conclusion as section 4.3 of the report and is credited in the Contributions statement.
