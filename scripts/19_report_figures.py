@@ -72,7 +72,8 @@ def results():
     grid=a.pcolormesh(np.arange(21)-.5,np.arange(9)-.5,values,cmap='Blues',
                       vmin=.50,vmax=.62,shading='flat',edgecolors='face',linewidth=.05)
     a.invert_yaxis()
-    a.set_xticks(range(0,20,2),range(5,100,10));a.set_yticks(range(8),methods)
+    shown={'ANOVA F (t-test)':'ANOVA F','Spearman correlation':'Spearman','L1 logistic regression':'L1 logistic','Gradient boosted trees':'Gradient boosting'}  # labels as in Table 2
+    a.set_xticks(range(0,20,2),range(5,100,10));a.set_yticks(range(8),[shown.get(m,m) for m in methods])
     a.set_xlabel('Genes per panel (5–100)',fontsize=8.1,labelpad=3.2)
     a.tick_params(axis='y',length=0,pad=3.65,labelsize=7.55)
     a.tick_params(axis='x',length=2.4,width=.53,pad=2.8,labelsize=7.4)
