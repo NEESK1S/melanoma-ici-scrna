@@ -1,287 +1,284 @@
-"""Step 12 (version 2). Bulk discovery (Liu) -> bulk validation (Hugo, Riaz, Gide).
+"""Step 12, revision 4. Refit preprocessing on the training set at every split.
 
-Design requested by the instructor on 2026-12-11:
-  * Discovery set: Liu et al. 2019 (118 patients). Every choice below is made on Liu only.
-  * Several feature-selection methods are compared in parallel, each over a range of gene-list sizes.
-  * Each (method, number of genes) is scored by repeated stratified 5-fold cross-validation inside Liu:
-    accuracy, sensitivity, specificity (plus balanced accuracy and AUROC). Feature selection is redone
-    inside every training fold, so the held-out fold never influences which genes are chosen
-    (the "selection inside cross-validation" rule of Homework 3, Part C).
-  * Selection rule (unchanged from version 1, fixed before any result): highest mean cross-validated
-    balanced accuracy; among combinations within one standard error of the best, the fewest genes;
-    remaining ties by higher AUROC.
-  * The chosen method and size are refitted on all of Liu, frozen, and tested on the validation cohorts.
+    python scripts/12_bulk_discovery_feature_selection.py --out data/processed/replay
+    python scripts/12_bulk_discovery_feature_selection.py --out data/processed/replay --evaluate-external
 
-Version 2 (2026-12-11, afternoon) aligns the method list with the course material. Version 1 used five
-methods chosen without reference to the lectures (t-test filter, L1, elastic net, random forest, SVM-RFE)
-at five sizes; its script is 12_v1_bulk_discovery_five_methods.py and its results are results/tables/v1_bulkdisc_*.
-Methods now cover the three families of Lecture 9, with the homework implementations where one exists:
-  Filter    ANOVA F statistic (Lec 9; HW3 Part B/D; equals a t-test for two classes)
-            Mutual information / information gain (Lec 9-10; HW3 Part B; n_neighbors=3 as in HW3)
-            Spearman rank correlation with the label (Lec 9; correlation ranking as in Lec 12, van't Veer)
-  Wrapper   Recursive feature elimination with logistic regression, 5 genes per step (HW3 Part D)
-            + the gene-list size itself is chosen by cross-validated performance, in steps of 5 genes
-              (Lec 12, van't Veer; Lec 10, Xing et al.)
-  Embedded  L1-penalised logistic regression (Lec 9, 10, 13; HW3 Part D)
-            Elastic net logistic regression (Lec 14)
-            Random forest importance (Lec 13)
-            Gradient boosted trees importance (Lec 13)
-Also from HW3 Part A/D: variance filter to the 5,000 most variable genes (no labels), and the stability of
-each selector (mean Jaccard similarity of the gene lists chosen in different folds).
-
-Preprocessing: genes measured in all four cohorts; the 5,000 most variable genes in Liu; each cohort
-standardised gene by gene with its own samples (no labels), because cohorts use different units.
-Positive class = responder (complete or partial response).
+The first command runs Liu model selection only. It uses the other assays' gene
+names to specify coverage. The optional second command only scores that saved
+fit. It is another look at previously examined cohorts, not a new blind test.
+Inputs are the log-expression matrices and labels produced by Step 6. Fixing
+scaling does not make FPKM, TPM and normalised counts biologically equivalent.
 """
-from __future__ import annotations
-
+import argparse
+import csv
+import hashlib
 import json
-import sys
+import platform
+from joblib import Parallel, delayed, parallel_config
+import runpy
 import warnings
+from datetime import datetime, timezone
+from itertools import combinations
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
-from joblib import Parallel, delayed
-from scipy.stats import rankdata
-from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier
-from sklearn.feature_selection import RFE, f_classif, mutual_info_classif
-from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import roc_auc_score
+import scipy
+import sklearn
+from scipy.special import expit
 from sklearn.model_selection import RepeatedStratifiedKFold
+from threadpoolctl import threadpool_limits
 
-warnings.filterwarnings("ignore")
-ROOT = Path(__file__).resolve().parents[1] if "__file__" in globals() else Path("/home/claude/melanoma-ici-scrna")
-BULK = ROOT / "data" / "processed" / "bulk"
-OUT = ROOT / "results" / "tables"
-SEED = 718
-KS = list(range(5, 105, 5))
-N_HVG = 5000
-DISC, VAL = "liu", ["hugo", "riaz", "gide"]
-C_PATH = np.logspace(-2.5, 1.0, 15)
-M = ["accuracy", "sensitivity", "specificity", "balanced_accuracy", "AUROC"]
+SOURCE = "12_v2_cohort_scaling.py"
+SHA256 = "dd209f7bb1c65489f8aacf7436ab1e65ca20a30ba9fd3842555a600a4dd53088"
+FOLDS, REPEATS, BOOT = 5, 10, 2000
+LARGER = (150, 200, 300, 500)
 
 
-def load():
-    lab = pd.read_csv(BULK / "bulk_labels.tsv", sep="\t")
-    expr = {c: pd.read_csv(BULK / f"{c}_expr.tsv.gz", sep="\t", index_col=0) for c in [DISC] + VAL}
-    common = sorted(set.intersection(*[set(e.index) for e in expr.values()]))
-    X, y = {}, {}
-    for c, e in expr.items():
-        l = lab[lab.cohort == c].drop_duplicates("sample").set_index("sample")
-        # one Hugo biopsy is named by patient in the expression file (Pt27) and by sample in the labels (Pt27A)
-        by_patient = lab[lab.cohort == c].drop_duplicates("patient").set_index("patient")["sample"]
-        e = e.rename(columns={x: by_patient[x] for x in e.columns if x not in l.index and x in by_patient.index})
-        s = [x for x in e.columns if x in l.index]
-        X[c] = e.loc[common, s].T.astype(float)
-        y[c] = (l.loc[s, "response"] == "R").astype(int).to_numpy()
-    hv = X[DISC].var().sort_values(ascending=False).index[:N_HVG]
-    for c in X:
-        d = X[c][hv]
-        X[c] = ((d - d.mean()) / d.std(ddof=0).replace(0, 1)).fillna(0.0)
-    return X, y, list(hv), len(common)
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
 
 
-# ---- feature-selection methods: each returns a score per gene (higher = better) ----------------------
-def score_anova(X, y):
-    return np.nan_to_num(f_classif(X, y)[0])
+def provenance():
+    return dict(utc=datetime.now(timezone.utc).isoformat(), python=platform.python_version(),
+                numpy=np.__version__, pandas=pd.__version__, sklearn=sklearn.__version__,
+                scipy=scipy.__version__, original_sha256=SHA256,
+                correction_sha256=digest(Path(__file__).read_bytes()))
 
 
-def score_mi(X, y):
-    return mutual_info_classif(X, y, n_neighbors=3, random_state=SEED)
+def original(repo):
+    # Reuse the exact eight scorers, tie handling, classifier and metrics.
+    path = repo / "scripts" / SOURCE
+    if digest(path.read_bytes().replace(b"\r\n", b"\n")) != SHA256:
+        raise ValueError("Expected the original Step 12 v2 from git 7c958ec.")
+    with warnings.catch_warnings():  # avoid inheriting Step 12's global ignore
+        return SimpleNamespace(**{k: v for k, v in runpy.run_path(str(path)).items() if not k.startswith("__")})
 
 
-def score_spearman(X, y):
-    R = np.apply_along_axis(rankdata, 0, X)
-    R = (R - R.mean(0)) / (R.std(0) + 1e-12)
-    ry = rankdata(y)
-    yy = (ry - ry.mean()) / ry.std()
-    return np.abs(R.T @ yy / len(y))
+def write_json(path, obj):
+    path.write_text(json.dumps(obj, indent=2, allow_nan=False) + "\n", encoding="utf-8")
 
 
-def _score_path(X, y, penalty):
-    entry = np.full(X.shape[1], np.inf)
-    last = np.zeros(X.shape[1])
-    for i, C in enumerate(C_PATH):
-        if penalty == "l1":
-            m = LogisticRegression(penalty="l1", C=C, solver="liblinear", class_weight="balanced", max_iter=2000, random_state=SEED)
-        else:
-            m = LogisticRegression(penalty="elasticnet", l1_ratio=0.5, C=C, solver="saga", class_weight="balanced", max_iter=200, tol=1e-2, random_state=SEED)
-        m.fit(X, y)
-        last = np.abs(m.coef_.ravel())
-        entry = np.where((last > 0) & np.isinf(entry), i, entry)
-        if (last > 0).sum() >= max(KS) * 1.3:
-            break
-    return np.where(np.isinf(entry), 0.0, (len(C_PATH) - entry) + last / (last.max() + 1e-12))   # earlier entry first, then larger weight
+def save(df, path):
+    df.to_csv(path, sep="\t", index=False)
 
 
-def score_l1(X, y):
-    return _score_path(X, y, "l1")
+def coverage(bulk, cohorts):
+    sets = []
+    for c in cohorts:
+        ids = pd.read_csv(bulk / f"{c}_expr.tsv.gz", sep="\t", usecols=[0],
+                          dtype=str, keep_default_na=False).iloc[:, 0]
+        if ids.duplicated().any() or ids.eq("").any():
+            raise ValueError(f"{c}: invalid gene IDs")
+        sets.append(set(ids))
+    return sorted(set.intersection(*sets))
 
 
-def score_enet(X, y):
-    return _score_path(X, y, "elasticnet")
+def load_cohort(bulk, c, genes):
+    # Step 6 averages replicate biopsies and sometimes keys expression by patient (Pt27).
+    with (bulk / "bulk_labels.tsv").open(encoding="utf-8", newline="") as fh:
+        labs = pd.DataFrame(row for row in csv.DictReader(fh, delimiter="\t") if row["cohort"] == c)
+    if labs.empty or labs.patient.duplicated().any() or labs["sample"].duplicated().any():
+        raise ValueError(f"{c}: expected one label per patient")
+    if set(labs.response) != {"R", "NR"}:
+        raise ValueError(f"{c}: both R and NR are required")
+    expr = pd.read_csv(bulk / f"{c}_expr.tsv.gz", sep="\t", index_col=0, keep_default_na=False)
+    expr.index = expr.index.astype(str)
+    lookup = labs.set_index("patient")["sample"].to_dict()
+    samples = set(labs["sample"])
+    order = [x if x in samples else lookup.get(x) for x in expr.columns]
+    if set(order) != samples or len(order) != len(samples) or not expr.index.is_unique:
+        raise ValueError(f"{c}: check expression IDs against labels")
+    expr.columns = order
+    X = expr.loc[genes].T.astype(float)
+    if not np.isfinite(X.to_numpy()).all():
+        raise ValueError(f"{c}: non-finite expression")
+    y = labs.set_index("sample").loc[order, "response"].eq("R").to_numpy(dtype=int)
+    return X, y
 
 
-def score_rf(X, y):
-    return RandomForestClassifier(n_estimators=500, class_weight="balanced", random_state=SEED, n_jobs=1).fit(X, y).feature_importances_
+def fit_stats(train, n):
+    if train.shape[1] < n:
+        raise ValueError(f"Need {n} shared genes, found {train.shape[1]}")
+    var = train.var().sort_values(ascending=False).iloc[:n]
+    selected = train[var.index]
+    return pd.DataFrame({"mean": selected.mean(), "scale": selected.std(ddof=0).replace(0, 1),
+                         "variance": var}).rename_axis("gene")
 
 
-def score_gb(X, y):
-    return GradientBoostingClassifier(n_estimators=200, max_depth=2, learning_rate=0.05, subsample=0.8, max_features="sqrt", random_state=SEED).fit(X, y).feature_importances_
+def transform(X, stats):
+    return ((X[stats.index] - stats["mean"]) / stats["scale"]).to_numpy()
 
 
-def score_rfe(X, y):
-    pre = np.argsort(-score_anova(X, y), kind="mergesort")[:300]       # as in HW3, RFE runs on a pre-filtered set
-    r = RFE(classifier(), n_features_to_select=5, step=5).fit(X[:, pre], y)
-    s = np.zeros(X.shape[1])
-    s[pre] = r.ranking_.max() + 1 - r.ranking_                           # survived longer = higher score
-    return s
-
-
-METHODS = {
-    "Filter: ANOVA F (t-test)": score_anova,
-    "Filter: mutual information": score_mi,
-    "Filter: Spearman correlation": score_spearman,
-    "Wrapper: recursive feature elimination": score_rfe,
-    "Embedded: L1 logistic regression": score_l1,
-    "Embedded: elastic net": score_enet,
-    "Embedded: random forest": score_rf,
-    "Embedded: gradient boosted trees": score_gb,
-}
-
-
-def ranked(fn, X, y):
-    """Gene indices, best first. Genes a method scores equally (for example exactly zero = not selected) are
-    ordered by ANOVA F, so a list can always be completed to the requested size."""
-    s = np.asarray(fn(X, y), dtype=float)
-    return np.lexsort((-score_anova(X, y), -s))
-
-
-def classifier():
-    return LogisticRegression(penalty="l2", C=1.0, class_weight="balanced", max_iter=2000)
-
-
-def metrics(y, p):
-    pred = (p >= 0.5).astype(int)
-    tp, tn = ((pred == 1) & (y == 1)).sum(), ((pred == 0) & (y == 0)).sum()
-    sens, spec = tp / max((y == 1).sum(), 1), tn / max((y == 0).sum(), 1)
-    return {"accuracy": (tp + tn) / len(y), "sensitivity": sens, "specificity": spec,
-            "balanced_accuracy": (sens + spec) / 2, "AUROC": roc_auc_score(y, p) if len(set(y)) == 2 else np.nan}
-
-
-def one_fold(f, tr, te, Xd, yd):
+def fit_fold(s, fold, X, y, tr, te):
+    stats = fit_stats(X.iloc[tr], s.N_HVG)
+    a, b = transform(X.iloc[tr], stats), transform(X.iloc[te], stats)
     rows, tops = [], {}
-    for name, fn in METHODS.items():
-        order = ranked(fn, Xd[tr], yd[tr])
-        tops[name] = order[: max(KS) * 5]
-        for k in KS:
-            idx = order[:k]
-            p = classifier().fit(Xd[tr][:, idx], yd[tr]).predict_proba(Xd[te][:, idx])[:, 1]
-            rows.append({"fold": f, "method": name, "n_genes": k, **metrics(yd[te], p)})
-    return rows, tops, (tr, te)
+    for name, scorer in s.METHODS.items():
+        rank = s.ranked(scorer, a, y[tr])
+        # Fold-specific positions are not interchangeable. Compare names for stability.
+        tops[name] = stats.index[rank[:max(max(s.KS), *LARGER)]].tolist()
+        for k in s.KS:
+            cols = rank[:k]
+            pred = s.classifier().fit(a[:, cols], y[tr]).predict_proba(b[:, cols])[:, 1]
+            rows.append(dict(fold=fold, method=name, n_genes=k, **s.metrics(y[te], pred)))
+    return rows, tops
 
 
-def jaccard(a, b):
-    a, b = set(a), set(b)
-    return len(a & b) / len(a | b)
+def choose(s, folds, lists):
+    grouped = folds.groupby(["method", "n_genes"])
+    # Match v2 selection on rounded means. This SE is a heuristic for correlated folds.
+    summary = grouped[s.M].mean().round(3)
+    summary["balanced_accuracy_se"] = grouped.balanced_accuracy.sem().round(4)
+    pairs = [pair for i in range(0, len(lists), FOLDS)
+             for pair in combinations(range(i, i + FOLDS), 2)]
+    summary["stability_jaccard"] = [np.mean([s.jaccard(lists[i][m][:k], lists[j][m][:k])
+                                            for i, j in pairs]) for m, k in summary.index]
+    summary = summary.reset_index()
+    best = summary.loc[summary.balanced_accuracy.idxmax()]
+    summary["within_one_se"] = summary.balanced_accuracy >= best.balanced_accuracy - best.balanced_accuracy_se
+    chosen = summary[summary.within_one_se].sort_values(["n_genes", "AUROC"], ascending=[True, False]).iloc[0]
+    summary["chosen"] = summary.index == chosen.name
+    return summary, chosen.method, int(chosen.n_genes)
 
 
-def main(time_only=False):
-    X, y, genes, n_common = load()
-    Xd, yd = X[DISC].to_numpy(), y[DISC]
-    print(f"discovery {DISC}: n={len(yd)} (R={yd.sum()}, NR={(1 - yd).sum()}), genes in all cohorts={n_common}, analysed={len(genes)}")
-    cv = RepeatedStratifiedKFold(n_splits=5, n_repeats=10, random_state=SEED)
-    splits = list(cv.split(Xd, yd))
-    if time_only:
-        import time
-        tr, te = splits[0]
-        for name, fn in METHODS.items():
-            t = time.time(); ranked(fn, Xd[tr], yd[tr]); print(f"{name}: {time.time() - t:.1f} s")
-        return
-    res = Parallel(n_jobs=2)(delayed(one_fold)(f, tr, te, Xd, yd) for f, (tr, te) in enumerate(splits))
-    folds = pd.DataFrame([r for rows, _, _ in res for r in rows])
-    OUT.mkdir(parents=True, exist_ok=True)
-    folds.to_csv(OUT / "bulkdisc_cv_folds.tsv", sep="\t", index=False)
-    g = folds.groupby(["method", "n_genes"])
-    summ = g[M].mean().round(3)
-    summ["balanced_accuracy_se"] = (g["balanced_accuracy"].std() / np.sqrt(g["balanced_accuracy"].count())).round(4)
-    # stability (HW3 Part D): mean Jaccard similarity of the lists chosen in different folds of the same repeat
-    stab = {}
-    for name in METHODS:
-        for k in KS:
-            js = []
-            for rep in range(10):
-                L = [res[rep * 5 + i][1][name][:k] for i in range(5)]
-                js += [jaccard(L[i], L[j]) for i in range(5) for j in range(i + 1, 5)]
-            stab[(name, k)] = np.mean(js)
-    summ["stability_jaccard"] = pd.Series(stab).round(3)
-    summ = summ.reset_index()
-    best = summ.loc[summ.balanced_accuracy.idxmax()]
-    cand = summ[summ.balanced_accuracy >= best.balanced_accuracy - best.balanced_accuracy_se]
-    chosen = cand.sort_values(["n_genes", "AUROC"], ascending=[True, False]).iloc[0]
-    summ["chosen"] = (summ.method == chosen.method) & (summ.n_genes == chosen.n_genes)
-    summ.to_csv(OUT / "bulkdisc_cv_summary.tsv", sep="\t", index=False)
-    print(summ.pivot(index="method", columns="n_genes", values="balanced_accuracy").loc[list(METHODS)].to_string())
-    bm = summ.loc[summ.groupby("method").balanced_accuracy.idxmax()].sort_values("balanced_accuracy", ascending=False)
-    print("\nbest size per method:\n", bm[["method", "n_genes"] + M + ["stability_jaccard"]].to_string(index=False))
-    print("\nbest by balanced accuracy:", best.method, int(best.n_genes), best.balanced_accuracy, "+/-", best.balanced_accuracy_se)
-    print("within one SE of the best:", len(cand), "combinations:\n", cand[["method", "n_genes", "balanced_accuracy", "AUROC"]].to_string(index=False))
-    print("CHOSEN (one-standard-error rule, fewest genes):", chosen.method, int(chosen.n_genes), {m: float(chosen[m]) for m in M}, "stability", chosen.stability_jaccard)
+def baseline(s, y):
+    return {k: float(v) for k, v in s.metrics(y, np.zeros(len(y))).items()}
 
-    # ---- sensitivity (does not change the choice): larger gene lists for the chosen method, same folds ---
-    big = []
-    for f, (rows, tops, (tr, te)) in enumerate(res):
-        order = tops[chosen.method]
-        for k in (150, 200, 300, 500):
-            p = classifier().fit(Xd[tr][:, order[:k]], yd[tr]).predict_proba(Xd[te][:, order[:k]])[:, 1]
-            big.append({"fold": f, "method": chosen.method, "n_genes": k, **metrics(yd[te], p)})
-    big = pd.DataFrame(big).groupby(["method", "n_genes"])[M].mean().round(3).reset_index()
-    big.to_csv(OUT / "bulkdisc_cv_larger_gene_lists.tsv", sep="\t", index=False)
-    print("\nsensitivity, larger gene lists for the chosen method (not used for selection):\n", big.to_string(index=False))
 
-    # ---- refit on all of Liu, freeze, test ----------------------------------------------------------
-    k = int(chosen.n_genes)
-    order = ranked(METHODS[chosen.method], Xd, yd)[:k]
-    clf = classifier().fit(Xd[:, order], yd)
-    sel = [genes[i] for i in order]
-    freq = np.mean([[i in set(r[1][chosen.method][:k]) for i in order] for r in res], axis=0)
-    mean_diff = Xd[yd == 1][:, order].mean(0) - Xd[yd == 0][:, order].mean(0)
-    frozen = pd.DataFrame({"gene": sel, "coefficient": clf.coef_.ravel().round(4), "higher_in": np.where(mean_diff > 0, "responders", "non-responders"),
-                           "selection_frequency_in_cv": freq.round(2)})
-    frozen.to_csv(OUT / "bulkdisc_frozen_model.tsv", sep="\t", index=False)
-    print("\nfrozen genes:\n", frozen.to_string(index=False), "\nintercept", round(float(clf.intercept_[0]), 4))
-    rng = np.random.default_rng(SEED)
-    out, preds = [], []
-    for c in VAL:
-        Xv, yv = X[c].to_numpy()[:, order], y[c]
-        p = clf.predict_proba(Xv)[:, 1]
-        m = metrics(yv, p)
-        boot = {q: [] for q in M}
-        for _ in range(2000):
-            i = np.concatenate([rng.choice(np.where(yv == v)[0], (yv == v).sum()) for v in (0, 1)])
-            for q, v in metrics(yv[i], p[i]).items():
-                boot[q].append(v)
-        row = {"cohort": c, "n": len(yv), "responders": int(yv.sum())}
-        for q in M:
-            lo, hi = np.percentile(boot[q], [2.5, 97.5])
-            row[q], row[q + "_lo"], row[q + "_hi"] = round(m[q], 3), round(lo, 3), round(hi, 3)
-        out.append(row)
-        preds.append(pd.DataFrame({"cohort": c, "sample": X[c].index, "response": yv, "prob_responder": p}))
-    val = pd.DataFrame(out)
-    allp = pd.concat(preds)
-    pooled = {q: float(v) for q, v in metrics(allp.response.to_numpy(), allp.prob_responder.to_numpy()).items()}
-    strat = float(np.average(val.AUROC, weights=val.responders * (val.n - val.responders)))
-    val.to_csv(OUT / "bulkdisc_validation.tsv", sep="\t", index=False)
-    allp.to_csv(OUT / "bulkdisc_validation_predictions.tsv", sep="\t", index=False)
-    print("\nvalidation (frozen model):\n", val.set_index("cohort").T.to_string())
-    print("\npooled over 3 validation cohorts (n=%d):" % len(allp), {q: round(v, 3) for q, v in pooled.items()}, "| cohort-stratified AUROC", round(strat, 3))
-    json.dump({"version": 2, "chosen_method": chosen.method, "n_genes": k, "genes": sel, "intercept": float(clf.intercept_[0]),
-               "cv": {q: float(chosen[q]) for q in M}, "stability_jaccard": float(chosen.stability_jaccard),
-               "pooled_validation": pooled, "stratified_AUROC": strat, "n_genes_common": n_common, "n_genes_analysed": len(genes),
-               "selection_rule": "max mean CV balanced accuracy; within 1 SE choose fewest genes; ties by AUROC"},
-              open(OUT / "bulkdisc_chosen.json", "w"), indent=1)
+def train(s, bulk, out, jobs=1):
+    genes = coverage(bulk, [s.DISC, *s.VAL])
+    X, y = load_cohort(bulk, s.DISC, genes)
+    if np.bincount(y).min() < FOLDS or s.N_HVG < max(max(s.KS), *LARGER):
+        raise ValueError("Insufficient class counts or candidate genes")
+    out.mkdir(parents=True, exist_ok=False)
+    cv = RepeatedStratifiedKFold(n_splits=FOLDS, n_repeats=REPEATS, random_state=s.SEED)
+    splits = list(cv.split(X, y))
+    rows, tops = [], []
+    with parallel_config(backend="loky", inner_max_num_threads=1):
+        batches = Parallel(n_jobs=jobs, return_as="generator")(
+            delayed(fit_fold)(s, i, X, y, tr, te) for i, (tr, te) in enumerate(splits))
+    for i, (batch, names) in enumerate(batches):
+        rows.extend(batch)
+        tops.append(names)
+        print(f"Liu fold {i+1}/{len(splits)}", flush=True)
+    # Keep the gene identities behind Jaccard and frequency estimates auditable.
+    save(pd.DataFrame([dict(fold=i, method=m, genes=json.dumps(ids[:max(s.KS)]))
+                       for i, rank in enumerate(tops) for m, ids in rank.items()]),
+         out / "cv_ranked_lists.tsv")
+    folds = pd.DataFrame(rows)
+    save(folds, out / "cv_folds.tsv")
+    summary, method, k = choose(s, folds, tops)
+    save(summary, out / "cv_summary.tsv")
+    # Match the original secondary larger-list check, without changing the choice.
+    large = []
+    for i, (tr, te) in enumerate(splits):
+        stats = fit_stats(X.iloc[tr][tops[i][method]], max(LARGER)).loc[tops[i][method][:max(LARGER)]]
+        a, b = transform(X.iloc[tr], stats), transform(X.iloc[te], stats)
+        for size in LARGER:
+            p = s.classifier().fit(a[:, :size], y[tr]).predict_proba(b[:, :size])[:, 1]
+            large.append(dict(n_genes=size, **s.metrics(y[te], p)))
+    save(pd.DataFrame(large).groupby("n_genes").mean().reset_index(), out / "cv_larger_gene_lists.tsv")
+
+    stats = fit_stats(X, s.N_HVG)
+    save(stats.reset_index(), out / "liu_preprocessing.tsv")
+    Z = transform(X, stats)
+    ranked = s.ranked(s.METHODS[method], Z, y)
+    idx = ranked[:k]
+    model = s.classifier().fit(Z[:, idx], y)
+    directions = np.where(Z[y == 1].mean(0) > Z[y == 0].mean(0), "responders", "non-responders")
+    save(pd.DataFrame({"gene": stats.index[ranked[:100]], "higher_in": directions[ranked[:100]]}),
+         out / "top100_chosen_filter.tsv")
+    frozen = stats.iloc[idx].copy()
+    frozen["coefficient"] = model.coef_[0]
+    frozen["higher_in"] = directions[idx]
+    frozen["selection_frequency_in_cv"] = [np.mean([g in d[method][:k] for d in tops]) for g in frozen.index]
+    frozen = frozen.reset_index()
+    save(frozen, out / "frozen_model.tsv")
+    fit = dict(provenance=provenance(), seed=s.SEED, cohort=s.DISC, n=len(y), responders=int(y.sum()),
+               n_genes_common=len(genes), n_genes_analysed=len(stats), method=method, n_genes=k,
+               classifier="L2 logistic, C=1, balanced classes", threshold=0.5,
+               intercept=float(model.intercept_[0]), features=frozen.to_dict("records"),
+               cv=summary.loc[summary.chosen].to_dict("records")[0], always_NR=baseline(s, y),
+               cv_design=f"{REPEATS} repeats of stratified {FOLDS}-fold CV for model selection",
+               selection="Fewest genes within one fold-based SE of peak mean BA, then highest AUROC",
+               gene_coverage_sha256=digest("\n".join(genes).encode()),
+               liu_input_sha256=digest(X.assign(_response=y).to_csv().encode()))
+    write_json(out / "locked_model.json", fit)
+    checksum = digest((out / "locked_model.json").read_bytes())
+    (out / "locked_model.sha256").write_text(checksum + "\n")
+    print(f"Locked {method} ({k} genes), SHA-256 {checksum}. External cohorts not scored.")
+
+
+def score(X, fit):
+    features = pd.DataFrame(fit["features"]).set_index("gene")
+    return expit(transform(X, features) @ features.coefficient.to_numpy() + fit["intercept"])
+
+
+def report(s, name, data, rng):
+    y, p = data.response.to_numpy(), data.prob_responder.to_numpy()
+    row = dict(cohort=name, n=len(y), responders=int(y.sum()), **s.metrics(y, p))
+    row.update({"always_NR_" + k: v for k, v in baseline(s, y).items()})
+    groups = data.reset_index(drop=True).groupby(["cohort", "response"], sort=True).indices.values()
+    boot = []
+    for _ in range(BOOT):
+        i = np.concatenate([rng.choice(g, len(g)) for g in groups])
+        boot.append(s.metrics(y[i], p[i]))
+    for k, values in pd.DataFrame(boot).items():
+        row[k+"_lo"], row[k+"_hi"] = np.percentile(values, [2.5, 97.5])
+    return row
+
+
+def evaluate(s, bulk, out):
+    payload = (out / "locked_model.json").read_bytes()
+    checksum = digest(payload)
+    if checksum != (out / "locked_model.sha256").read_text().strip():
+        raise ValueError("Frozen model checksum mismatch")
+    fit = json.loads(payload)
+    if fit["provenance"]["correction_sha256"] != provenance()["correction_sha256"] or fit["threshold"] != 0.5:
+        raise ValueError("Use the script version and threshold frozen during training")
+    dest = out / "external"
+    dest.mkdir(exist_ok=False)
+    rng = np.random.default_rng(s.SEED)
+    predictions, results, hashes = [], [], {}
+    for c in s.VAL:
+        X, y = load_cohort(bulk, c, [r["gene"] for r in fit["features"]])
+        pred = pd.DataFrame(dict(cohort=c, sample=X.index, response=y, prob_responder=score(X, fit)))
+        predictions.append(pred)
+        results.append(report(s, c, pred, rng))
+        hashes[c] = digest(X.assign(_response=y).to_csv().encode())
+    allp = pd.concat(predictions, ignore_index=True)
+    results.append(report(s, "pooled", allp, rng))
+    save(allp, dest / "validation_predictions.tsv")
+    save(pd.DataFrame(results), dest / "validation.tsv")
+    write_json(dest / "provenance.json", dict(provenance=provenance(), model_sha256=checksum,
+               inputs_sha256=hashes, seed=s.SEED, bootstrap_replicates=BOOT,
+               uncertainty="95% percentile intervals conditional on fixed scores, resampling within cohort and class",
+               pooled="Patients concatenated, including cross-cohort pairs in AUROC",
+               caveat="Additional evaluation on previously examined cohorts. No refitting or re-selection."))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--repo", default=Path(__file__).resolve().parents[1], type=Path)
+    parser.add_argument("--jobs", type=int, default=1, help="Parallel training folds")
+    parser.add_argument("--out", required=True, type=Path, help="New output directory, reused only for evaluation.")
+    parser.add_argument("--evaluate-external", action="store_true", help="Score an already locked model once.")
+    args = parser.parse_args()
+    repo, out = args.repo.resolve(), args.out.resolve()
+    if args.evaluate_external and not (out / "locked_model.json").is_file():
+        parser.error("Train first without --evaluate-external")
+    if not args.evaluate_external and out.exists():
+        parser.error("Choose a new output directory. Existing results are never overwritten.")
+    with threadpool_limits(limits=1):
+        s = original(repo)
+        bulk = repo / "data" / "processed" / "bulk"
+        if args.evaluate_external:
+            evaluate(s, bulk, out)
+        else:
+            train(s, bulk, out, args.jobs)
 
 
 if __name__ == "__main__":
-    main(time_only="--time" in sys.argv)
+    main()

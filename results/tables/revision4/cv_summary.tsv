@@ -1,0 +1,161 @@
+method	n_genes	accuracy	sensitivity	specificity	balanced_accuracy	AUROC	balanced_accuracy_se	stability_jaccard	within_one_se	chosen
+Embedded: L1 logistic regression	5	0.557	0.468	0.617	0.543	0.55	0.0161	0.04472222222222221	False	False
+Embedded: L1 logistic regression	10	0.576	0.509	0.621	0.565	0.587	0.014	0.10487702098383211	False	False
+Embedded: L1 logistic regression	15	0.59	0.498	0.653	0.575	0.591	0.0125	0.1184677276746242	False	False
+Embedded: L1 logistic regression	20	0.572	0.464	0.646	0.555	0.571	0.0121	0.11869374775097334	False	False
+Embedded: L1 logistic regression	25	0.582	0.462	0.663	0.562	0.565	0.0126	0.11894148765774482	False	False
+Embedded: L1 logistic regression	30	0.587	0.474	0.664	0.569	0.582	0.0142	0.12473884933318173	False	False
+Embedded: L1 logistic regression	35	0.588	0.463	0.673	0.568	0.587	0.0139	0.12842645136345127	False	False
+Embedded: L1 logistic regression	40	0.597	0.468	0.684	0.576	0.588	0.0141	0.13125327968813963	False	False
+Embedded: L1 logistic regression	45	0.582	0.451	0.67	0.561	0.578	0.0146	0.13070311824184472	False	False
+Embedded: L1 logistic regression	50	0.585	0.452	0.676	0.564	0.586	0.0149	0.13454953847015033	False	False
+Embedded: L1 logistic regression	55	0.59	0.453	0.683	0.568	0.584	0.0153	0.1368822870560388	False	False
+Embedded: L1 logistic regression	60	0.601	0.454	0.7	0.577	0.585	0.0135	0.13651997318482764	False	False
+Embedded: L1 logistic regression	65	0.595	0.454	0.69	0.572	0.581	0.0138	0.13726550907000198	False	False
+Embedded: L1 logistic regression	70	0.601	0.456	0.7	0.578	0.583	0.0136	0.13733596889572935	False	False
+Embedded: L1 logistic regression	75	0.594	0.454	0.688	0.571	0.58	0.0133	0.1380663256176981	False	False
+Embedded: L1 logistic regression	80	0.585	0.437	0.685	0.561	0.58	0.0123	0.14169156571113423	False	False
+Embedded: L1 logistic regression	85	0.581	0.445	0.673	0.559	0.577	0.0134	0.14346820880686426	False	False
+Embedded: L1 logistic regression	90	0.581	0.445	0.673	0.559	0.584	0.013	0.14642178383887455	False	False
+Embedded: L1 logistic regression	95	0.579	0.432	0.677	0.554	0.584	0.0134	0.14689417335774632	False	False
+Embedded: L1 logistic regression	100	0.579	0.435	0.676	0.556	0.585	0.014	0.14891128119520736	False	False
+Embedded: elastic net	5	0.573	0.492	0.628	0.56	0.58	0.0125	0.11813492063492063	False	False
+Embedded: elastic net	10	0.571	0.489	0.626	0.557	0.589	0.0127	0.11851823185414516	False	False
+Embedded: elastic net	15	0.579	0.489	0.64	0.564	0.594	0.0128	0.14640673070058374	False	False
+Embedded: elastic net	20	0.597	0.505	0.66	0.583	0.599	0.015	0.15544485656165472	False	False
+Embedded: elastic net	25	0.604	0.523	0.66	0.591	0.593	0.0128	0.15392856862838283	False	False
+Embedded: elastic net	30	0.605	0.528	0.658	0.593	0.604	0.0138	0.1598087622610298	True	False
+Embedded: elastic net	35	0.602	0.524	0.655	0.59	0.606	0.0134	0.171201994297484	False	False
+Embedded: elastic net	40	0.596	0.511	0.654	0.582	0.604	0.0136	0.17579133657820797	False	False
+Embedded: elastic net	45	0.589	0.492	0.655	0.573	0.606	0.0134	0.17838153350401748	False	False
+Embedded: elastic net	50	0.589	0.5	0.648	0.574	0.613	0.0135	0.18139823147135878	False	False
+Embedded: elastic net	55	0.593	0.504	0.653	0.578	0.604	0.0135	0.18497288578578405	False	False
+Embedded: elastic net	60	0.59	0.48	0.664	0.572	0.598	0.0132	0.18653267534136755	False	False
+Embedded: elastic net	65	0.583	0.463	0.664	0.563	0.598	0.013	0.19365844955319186	False	False
+Embedded: elastic net	70	0.594	0.482	0.668	0.575	0.603	0.0135	0.19657655648333047	False	False
+Embedded: elastic net	75	0.59	0.469	0.67	0.569	0.603	0.0134	0.19963931801526472	False	False
+Embedded: elastic net	80	0.589	0.463	0.673	0.568	0.605	0.0133	0.20348636061220385	False	False
+Embedded: elastic net	85	0.581	0.471	0.654	0.563	0.604	0.0138	0.2071060379725659	False	False
+Embedded: elastic net	90	0.581	0.469	0.656	0.562	0.607	0.0141	0.20890532303075715	False	False
+Embedded: elastic net	95	0.594	0.469	0.678	0.574	0.61	0.0136	0.21189608648707822	False	False
+Embedded: elastic net	100	0.589	0.462	0.674	0.568	0.611	0.0146	0.21453815690751082	False	False
+Embedded: gradient boosted trees	5	0.573	0.512	0.614	0.563	0.584	0.0141	0.024444444444444446	False	False
+Embedded: gradient boosted trees	10	0.582	0.499	0.637	0.568	0.596	0.0153	0.017426900584795322	False	False
+Embedded: gradient boosted trees	15	0.59	0.475	0.666	0.571	0.605	0.014	0.019901477832512317	False	False
+Embedded: gradient boosted trees	20	0.6	0.517	0.656	0.587	0.61	0.0146	0.019517452675347404	False	False
+Embedded: gradient boosted trees	25	0.589	0.515	0.637	0.576	0.615	0.0164	0.0209556375741786	False	False
+Embedded: gradient boosted trees	30	0.587	0.494	0.648	0.571	0.61	0.0164	0.022110250787693957	False	False
+Embedded: gradient boosted trees	35	0.59	0.497	0.653	0.575	0.602	0.0163	0.022182248220916773	False	False
+Embedded: gradient boosted trees	40	0.583	0.481	0.652	0.567	0.597	0.0151	0.022878051107231654	False	False
+Embedded: gradient boosted trees	45	0.593	0.494	0.66	0.577	0.591	0.0149	0.024012456910946656	False	False
+Embedded: gradient boosted trees	50	0.579	0.461	0.658	0.56	0.584	0.0139	0.0254691783582192	False	False
+Embedded: gradient boosted trees	55	0.571	0.46	0.647	0.553	0.585	0.0125	0.02741066723582364	False	False
+Embedded: gradient boosted trees	60	0.57	0.453	0.648	0.551	0.578	0.0139	0.028149658587822698	False	False
+Embedded: gradient boosted trees	65	0.572	0.451	0.654	0.553	0.586	0.0139	0.029007059515357595	False	False
+Embedded: gradient boosted trees	70	0.58	0.457	0.662	0.56	0.587	0.0144	0.030109350104231505	False	False
+Embedded: gradient boosted trees	75	0.575	0.463	0.65	0.557	0.59	0.0141	0.030460844102057752	False	False
+Embedded: gradient boosted trees	80	0.582	0.456	0.667	0.561	0.598	0.0124	0.032355416197710256	False	False
+Embedded: gradient boosted trees	85	0.588	0.469	0.667	0.568	0.598	0.014	0.03359710211644789	False	False
+Embedded: gradient boosted trees	90	0.587	0.429	0.692	0.561	0.593	0.0135	0.0347605761244167	False	False
+Embedded: gradient boosted trees	95	0.59	0.447	0.687	0.567	0.594	0.0137	0.03546059991002035	False	False
+Embedded: gradient boosted trees	100	0.58	0.432	0.679	0.555	0.597	0.0134	0.03647512367512114	False	False
+Embedded: random forest	5	0.567	0.501	0.61	0.556	0.594	0.0143	0.07484126984126982	False	False
+Embedded: random forest	10	0.58	0.51	0.628	0.569	0.608	0.0137	0.07704420364637081	False	False
+Embedded: random forest	15	0.589	0.531	0.63	0.581	0.599	0.0144	0.0716147530630289	False	False
+Embedded: random forest	20	0.578	0.496	0.633	0.565	0.593	0.0141	0.07589521580233653	False	False
+Embedded: random forest	25	0.562	0.467	0.627	0.547	0.588	0.014	0.07682061164810618	False	False
+Embedded: random forest	30	0.576	0.464	0.65	0.557	0.588	0.0128	0.07731547354930023	False	False
+Embedded: random forest	35	0.575	0.464	0.649	0.557	0.601	0.0126	0.07618670744773762	False	False
+Embedded: random forest	40	0.574	0.483	0.635	0.559	0.59	0.0141	0.07407744878130168	False	False
+Embedded: random forest	45	0.573	0.465	0.645	0.555	0.598	0.0133	0.07398310572907475	False	False
+Embedded: random forest	50	0.586	0.482	0.655	0.568	0.597	0.0127	0.07379187888647375	False	False
+Embedded: random forest	55	0.575	0.469	0.645	0.557	0.599	0.0125	0.07352344292734923	False	False
+Embedded: random forest	60	0.587	0.479	0.657	0.568	0.601	0.0134	0.07456037443591101	False	False
+Embedded: random forest	65	0.593	0.486	0.663	0.575	0.598	0.0139	0.07503115234154384	False	False
+Embedded: random forest	70	0.605	0.506	0.671	0.589	0.605	0.0132	0.07618234551369156	False	False
+Embedded: random forest	75	0.605	0.508	0.67	0.589	0.607	0.0132	0.07734564593504109	False	False
+Embedded: random forest	80	0.619	0.512	0.69	0.601	0.607	0.013	0.07806760705224074	True	False
+Embedded: random forest	85	0.608	0.504	0.678	0.591	0.616	0.0133	0.07857333252924445	False	False
+Embedded: random forest	90	0.598	0.495	0.667	0.581	0.616	0.0132	0.07975256204797118	False	False
+Embedded: random forest	95	0.602	0.494	0.676	0.585	0.621	0.0127	0.07999474237155522	False	False
+Embedded: random forest	100	0.606	0.481	0.69	0.586	0.618	0.0126	0.08035243634530052	False	False
+Filter: ANOVA F (t-test)	5	0.564	0.477	0.623	0.55	0.58	0.0146	0.11317460317460316	False	False
+Filter: ANOVA F (t-test)	10	0.584	0.496	0.644	0.57	0.587	0.0137	0.11971104231166148	False	False
+Filter: ANOVA F (t-test)	15	0.588	0.526	0.631	0.579	0.604	0.0159	0.13044398455118095	False	False
+Filter: ANOVA F (t-test)	20	0.578	0.506	0.626	0.566	0.608	0.0146	0.13363977493384263	False	False
+Filter: ANOVA F (t-test)	25	0.594	0.529	0.639	0.584	0.606	0.0136	0.13411399838193755	False	False
+Filter: ANOVA F (t-test)	30	0.602	0.525	0.655	0.59	0.604	0.0124	0.14239714300043788	False	False
+Filter: ANOVA F (t-test)	35	0.597	0.51	0.657	0.583	0.609	0.0145	0.1437698585648709	False	False
+Filter: ANOVA F (t-test)	40	0.598	0.497	0.667	0.582	0.602	0.0143	0.15198797800544836	False	False
+Filter: ANOVA F (t-test)	45	0.591	0.491	0.658	0.575	0.602	0.014	0.1547696544404592	False	False
+Filter: ANOVA F (t-test)	50	0.584	0.477	0.657	0.567	0.599	0.0164	0.16148230976840125	False	False
+Filter: ANOVA F (t-test)	55	0.592	0.489	0.661	0.575	0.6	0.0136	0.16915805822718077	False	False
+Filter: ANOVA F (t-test)	60	0.596	0.502	0.659	0.58	0.604	0.0133	0.17415449464179034	False	False
+Filter: ANOVA F (t-test)	65	0.601	0.5	0.668	0.584	0.608	0.0122	0.1762632576515876	False	False
+Filter: ANOVA F (t-test)	70	0.608	0.503	0.678	0.591	0.615	0.0125	0.17772593615456866	False	False
+Filter: ANOVA F (t-test)	75	0.599	0.495	0.668	0.581	0.619	0.013	0.17974492465979933	False	False
+Filter: ANOVA F (t-test)	80	0.601	0.487	0.677	0.582	0.618	0.0129	0.1841893670068999	False	False
+Filter: ANOVA F (t-test)	85	0.601	0.479	0.682	0.581	0.621	0.0133	0.18452055475058982	False	False
+Filter: ANOVA F (t-test)	90	0.613	0.492	0.693	0.593	0.622	0.0129	0.19029785855703413	True	False
+Filter: ANOVA F (t-test)	95	0.623	0.509	0.699	0.604	0.625	0.0123	0.19406231829181092	True	False
+Filter: ANOVA F (t-test)	100	0.62	0.516	0.689	0.602	0.63	0.0139	0.19607512545778114	True	False
+Filter: Spearman correlation	5	0.605	0.538	0.65	0.594	0.637	0.016	0.19892857142857143	True	True
+Filter: Spearman correlation	10	0.586	0.508	0.638	0.573	0.615	0.0144	0.17249140006879946	False	False
+Filter: Spearman correlation	15	0.596	0.505	0.657	0.581	0.61	0.0147	0.1593344152931859	False	False
+Filter: Spearman correlation	20	0.593	0.514	0.647	0.58	0.613	0.0143	0.1581649662933993	False	False
+Filter: Spearman correlation	25	0.591	0.502	0.651	0.576	0.607	0.0147	0.15574709226589964	False	False
+Filter: Spearman correlation	30	0.602	0.511	0.664	0.588	0.602	0.0136	0.14842010462840283	False	False
+Filter: Spearman correlation	35	0.601	0.514	0.661	0.587	0.595	0.0143	0.145425757977261	False	False
+Filter: Spearman correlation	40	0.597	0.501	0.662	0.582	0.596	0.0136	0.14910378459035142	False	False
+Filter: Spearman correlation	45	0.587	0.499	0.647	0.573	0.598	0.0135	0.14974310500019872	False	False
+Filter: Spearman correlation	50	0.581	0.479	0.65	0.565	0.591	0.013	0.15178200660905394	False	False
+Filter: Spearman correlation	55	0.587	0.481	0.659	0.57	0.598	0.0123	0.15559455510896802	False	False
+Filter: Spearman correlation	60	0.593	0.497	0.659	0.578	0.601	0.0138	0.15698293521009404	False	False
+Filter: Spearman correlation	65	0.59	0.484	0.663	0.573	0.6	0.0141	0.1589029581849636	False	False
+Filter: Spearman correlation	70	0.583	0.481	0.652	0.566	0.603	0.0133	0.16144201114476828	False	False
+Filter: Spearman correlation	75	0.594	0.487	0.666	0.576	0.608	0.0145	0.16375611944910048	False	False
+Filter: Spearman correlation	80	0.599	0.485	0.677	0.581	0.608	0.014	0.1659629569903488	False	False
+Filter: Spearman correlation	85	0.595	0.476	0.675	0.576	0.61	0.0133	0.16849944016822593	False	False
+Filter: Spearman correlation	90	0.605	0.495	0.68	0.587	0.613	0.0152	0.1714395684568695	False	False
+Filter: Spearman correlation	95	0.605	0.5	0.677	0.588	0.62	0.0151	0.17342003933551287	False	False
+Filter: Spearman correlation	100	0.604	0.495	0.677	0.586	0.623	0.015	0.17644677284080346	False	False
+Filter: mutual information	5	0.529	0.52	0.534	0.527	0.524	0.0146	0.01	False	False
+Filter: mutual information	10	0.535	0.499	0.561	0.53	0.551	0.0165	0.014513243894048846	False	False
+Filter: mutual information	15	0.544	0.486	0.583	0.534	0.549	0.0152	0.026907498631636554	False	False
+Filter: mutual information	20	0.543	0.464	0.596	0.53	0.557	0.0164	0.03306196885144254	False	False
+Filter: mutual information	25	0.558	0.482	0.61	0.546	0.563	0.0135	0.03552832526781912	False	False
+Filter: mutual information	30	0.554	0.48	0.604	0.542	0.566	0.0167	0.03792180848842082	False	False
+Filter: mutual information	35	0.561	0.498	0.604	0.551	0.568	0.0168	0.04068399450751336	False	False
+Filter: mutual information	40	0.554	0.479	0.604	0.541	0.563	0.0163	0.04269625566150553	False	False
+Filter: mutual information	45	0.546	0.462	0.603	0.532	0.557	0.016	0.047678256784275	False	False
+Filter: mutual information	50	0.561	0.486	0.611	0.548	0.565	0.0149	0.04917136094256521	False	False
+Filter: mutual information	55	0.553	0.432	0.635	0.533	0.557	0.014	0.05168472918784026	False	False
+Filter: mutual information	60	0.553	0.446	0.624	0.535	0.561	0.0144	0.052602065491461125	False	False
+Filter: mutual information	65	0.557	0.448	0.63	0.539	0.562	0.0119	0.05581266747409042	False	False
+Filter: mutual information	70	0.547	0.442	0.618	0.53	0.554	0.0128	0.05906638428689592	False	False
+Filter: mutual information	75	0.554	0.439	0.631	0.535	0.548	0.0151	0.05948473167611443	False	False
+Filter: mutual information	80	0.552	0.436	0.629	0.532	0.556	0.0157	0.060534821616355296	False	False
+Filter: mutual information	85	0.558	0.442	0.636	0.539	0.556	0.0162	0.0620360858583757	False	False
+Filter: mutual information	90	0.562	0.45	0.637	0.543	0.563	0.0165	0.06297706005037342	False	False
+Filter: mutual information	95	0.563	0.441	0.646	0.543	0.561	0.0164	0.06506447550506107	False	False
+Filter: mutual information	100	0.558	0.432	0.643	0.537	0.562	0.0142	0.06688014459096593	False	False
+Wrapper: recursive feature elimination	5	0.513	0.433	0.566	0.5	0.523	0.0151	0.012222222222222223	False	False
+Wrapper: recursive feature elimination	10	0.566	0.492	0.616	0.554	0.557	0.0153	0.02579979360165119	False	False
+Wrapper: recursive feature elimination	15	0.574	0.463	0.648	0.556	0.567	0.0138	0.03341817186644773	False	False
+Wrapper: recursive feature elimination	20	0.578	0.461	0.655	0.558	0.569	0.0128	0.045427567532830684	False	False
+Wrapper: recursive feature elimination	25	0.572	0.448	0.654	0.551	0.574	0.0125	0.05587635520947929	False	False
+Wrapper: recursive feature elimination	30	0.586	0.448	0.678	0.563	0.582	0.013	0.06356258995300025	False	False
+Wrapper: recursive feature elimination	35	0.583	0.45	0.672	0.561	0.587	0.013	0.07258895714437386	False	False
+Wrapper: recursive feature elimination	40	0.583	0.452	0.671	0.562	0.591	0.0124	0.07986262915770367	False	False
+Wrapper: recursive feature elimination	45	0.598	0.469	0.685	0.577	0.596	0.0145	0.0882987929019604	False	False
+Wrapper: recursive feature elimination	50	0.598	0.469	0.685	0.577	0.597	0.0148	0.09576650410601907	False	False
+Wrapper: recursive feature elimination	55	0.598	0.473	0.682	0.578	0.605	0.0143	0.10183609463822706	False	False
+Wrapper: recursive feature elimination	60	0.6	0.476	0.683	0.579	0.608	0.0147	0.10698421727439841	False	False
+Wrapper: recursive feature elimination	65	0.609	0.488	0.689	0.589	0.612	0.0145	0.10938979742308941	False	False
+Wrapper: recursive feature elimination	70	0.613	0.488	0.696	0.592	0.615	0.0139	0.11451478427847524	True	False
+Wrapper: recursive feature elimination	75	0.609	0.492	0.686	0.589	0.615	0.0136	0.11894772218357293	False	False
+Wrapper: recursive feature elimination	80	0.612	0.502	0.686	0.594	0.615	0.0142	0.12367814243632504	True	False
+Wrapper: recursive feature elimination	85	0.612	0.501	0.686	0.593	0.622	0.0135	0.12573191366558104	True	False
+Wrapper: recursive feature elimination	90	0.608	0.491	0.686	0.588	0.619	0.0142	0.12980588405859847	False	False
+Wrapper: recursive feature elimination	95	0.615	0.497	0.695	0.596	0.619	0.0145	0.13214289710578084	True	False
+Wrapper: recursive feature elimination	100	0.611	0.491	0.692	0.591	0.62	0.0145	0.13541094764915904	False	False

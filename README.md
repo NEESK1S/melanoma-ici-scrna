@@ -1,155 +1,224 @@
-# Predicting anti-PD-1 response in melanoma from pretreatment tumour RNA-seq
+# Cross-Cohort Evaluation of a Five-Gene Expression Model for Predicting Response to Anti-PD-1 Therapy in Melanoma
 
 **02-718 Computational Medicine, Fall 2026 · Group 8**
 Po-Kuan (Jimmy) Lee (jimmylee) · Ziyi (Ivy) Huang (ziyihuan)
 
-> **Questions.** (1) Which feature-selection method, and how many genes, give the best classifier of
-> response within one bulk RNA-seq cohort? (2) Does the frozen signature predict response in
-> independent cohorts? (3) Which immune cell types express the signature genes?
+**[Fourth draft PDF](docs/final_report/Final_Report_Fourth_Draft.pdf) · [Word](docs/final_report/Final_Report_Fourth_Draft.docx) · [Handoff for Jimmy](docs/HANDOFF_FOR_JIMMY.md) · [Model](results/tables/revision4) · [Diagnostics](results/tables/revision4/diagnostics)**
 
-![Study design](results/figures/fig15_design_bulk_discovery.png)
+## Can a five-gene model identify responders at another centre?
 
-**Current report:** [`docs/final_report/Final_Report_Third_Draft.pdf`](docs/final_report/Final_Report_Third_Draft.pdf)
-(due 12/14). Reviewer guide: [`docs/HANDOFF_FOR_IVY.md`](docs/HANDOFF_FOR_IVY.md).
+We trained on 118 pretreatment bulk RNA-seq profiles from Liu. We then applied the same gene-wise means,
+standard deviations, weights and decision threshold to 118 patients across Hugo, Riaz and Gide.
+The model identified **23 of 43 responders and 30 of 75 non-responders**. Its pooled AUROC was 0.508
+(95% CI 0.464–0.549). These observations do not support clinical use.
 
-> **Design change on 2026-12-11.** After the instructor's feedback the project was restructured:
-> the largest bulk cohort (Liu) is now the **discovery** set, the other three bulk cohorts are the
-> **validation** sets, and the single-cell data are used only for **exploratory** interpretation.
-> The original design (single-cell discovery, 5-gene LASSO signature) is kept below under
-> [Earlier analyses](#earlier-analyses-kept-for-the-record) and is no longer the main result.
+![Study design](results/figures/report/Figure_1.png)
 
-## Result in four lines
+After the December 11 meeting, we moved discovery to Liu and used single cells for exploratory interpretation.
+On December 13 we moved variance filtering and scaling inside the Liu training folds and fixed the final
+scaling parameters before external scoring. The original analysis used each external cohort's own expression
+distribution. No external outcomes were used to choose the panel in this correction. Prior analyses had
+already examined the evaluation cohorts, so this is a reanalysis of the same patients.
 
-1. **Eight methods, twenty sizes, no clear winner.** In Liu (118 patients), 160 combinations of
-   feature-selection method and gene-list size gave cross-validated accuracy 0.52–0.62.
-2. **Chosen model: Spearman correlation filter, 5 genes** (CDON, UNC80, RIMS2, MYRF, ATPIF1):
-   accuracy 0.61, sensitivity 0.53, specificity 0.66, AUROC 0.63 in cross-validation.
-3. **Weak, inconsistent transfer.** Frozen and applied to Hugo, Riaz and Gide (118 patients):
-   accuracy **0.55**, sensitivity 0.51, specificity 0.57, AUROC 0.57. Riaz and Gide reach 0.61
-   (confidence intervals include 0.5); Hugo is below chance (0.35).
-4. **The signature is mostly not an immune signal.** Four of the five genes are detected in at most
-   2% of cells of any immune cell type in single-cell data. The T-cell-state difference that is clear
-   in single cells (memory-like CD8 share 77% vs 38%) is weak in bulk (AUROC 0.58 [0.49–0.66]).
+## Model selection in Liu
 
-![Method comparison and validation](results/figures/fig14_bulk_discovery_validation.png)
+The four assays covered 16,517 shared gene identifiers. Each training fold supplied the 5,000 most variable
+genes, scaling and a new ranking. We tried eight selectors and panel sizes from 5 to 100 in steps of 5.
+All 160 combinations used class-balanced L2 logistic regression (C = 1, threshold 0.5).
+The table shows the size with the highest mean balanced accuracy (BA) per method over ten repeats of
+stratified five-fold cross-validation. Jaccard measures gene-list overlap across folds within a repeat.
 
-## Why this project
+| Family | Selector | Genes | Accuracy | Sensitivity | Specificity | BA | AUROC | Jaccard |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Filter | ANOVA F (t-test) | 95 | 0.623 | 0.509 | 0.699 | 0.604 | 0.625 | 0.194 |
+| Embedded | random forest | 80 | 0.619 | 0.512 | 0.690 | 0.601 | 0.607 | 0.078 |
+| Wrapper | recursive feature elimination | 95 | 0.615 | 0.497 | 0.695 | 0.596 | 0.619 | 0.132 |
+| **Filter** | **Spearman correlation** | **5** | **0.605** | **0.538** | **0.650** | **0.594** | **0.637** | **0.199** |
+| Embedded | elastic net | 30 | 0.605 | 0.528 | 0.658 | 0.593 | 0.604 | 0.160 |
+| Embedded | gradient boosted trees | 20 | 0.600 | 0.517 | 0.656 | 0.587 | 0.610 | 0.020 |
+| Embedded | L1 logistic regression | 70 | 0.601 | 0.456 | 0.700 | 0.578 | 0.583 | 0.137 |
+| Filter | mutual information | 35 | 0.561 | 0.498 | 0.604 | 0.551 | 0.568 | 0.041 |
 
-- **Clinical need.** Anti-PD-1 is first-line for advanced melanoma, but only about 40% of patients
-  respond to it as a single agent, and PD-L1 and tumour mutational burden predict response only
-  modestly. Non-responders spend months on costly treatment with a risk of side effects.
-- **Why bulk for discovery and validation.** Bulk RNA-seq of a biopsy is what a hospital can run,
-  and using the same data type for discovery and validation makes the test like-for-like.
-- **Why single cell as exploratory.** It is the only data that shows which cell type expresses a
-  gene, so it explains what a bulk signature is measuring.
-- **Course fit.** Biomarker discovery by feature selection (Lectures 9–14, Homework 3) and
-  predictive modelling with independent validation.
+The highest mean BA was 0.604 (ANOVA F, 95 genes). Ten combinations from five selectors were within
+one fold-based standard error of it. The rule chose the smallest eligible list, with AUROC as the
+tie-breaker. Spearman was the only five-gene option. Folds overlap, so this rule is a heuristic and
+the scores describe the selection process. The final fit on all of Liu selected CDON, UNC80, RIMS2,
+ATPIF1 and MYRF. Only ATPIF1 had higher mean expression in responders.
 
-## Results
+## External results
 
-### Discovery: best gene-list size per method (Liu, cross-validated)
+| Cohort (R/NR) | Accuracy | Sensitivity | Specificity | AUROC |
+|---|---:|---:|---:|---:|
+| Hugo (14/12) | 0.538 (0.538–0.538) | 1.000 (1.000–1.000) | 0.000 (0.000–0.000) | 0.381 (0.167–0.619) |
+| Riaz (10/41) | 0.333 (0.235–0.432) | 0.900 (0.700–1.000) | 0.195 (0.073–0.317) | 0.529 (0.322–0.717) |
+| Gide (19/22) | 0.537 (0.537–0.537) | 0.000 (0.000–0.000) | 1.000 (1.000–1.000) | 0.696 (0.526–0.856) |
+| **Pooled (43/75)** | **0.449 (0.407–0.500)** | **0.535 (0.488–0.558)** | **0.400 (0.333–0.467)** | **0.508 (0.464–0.549)** |
 
-| Family | Method | Genes | Accuracy | Sensitivity | Specificity | AUROC | Stability |
-|---|---|---|---|---|---|---|---|
-| Embedded | Gradient boosted trees | 25 | 0.61 | 0.57 | 0.64 | 0.63 | 0.04 |
-| Filter | ANOVA F (t-test) | 100 | 0.61 | 0.51 | 0.68 | 0.62 | 0.21 |
-| **Filter** | **Spearman correlation** | **5** | **0.61** | **0.53** | **0.66** | **0.63** | **0.22** |
-| Embedded | Elastic net | 35 | 0.60 | 0.52 | 0.66 | 0.61 | 0.18 |
-| Wrapper | Recursive feature elimination | 95 | 0.61 | 0.50 | 0.68 | 0.62 | 0.14 |
-| Embedded | L1 logistic regression | 25 | 0.59 | 0.51 | 0.64 | 0.58 | 0.13 |
-| Embedded | Random forest | 60 | 0.59 | 0.47 | 0.67 | 0.57 | 0.09 |
-| Filter | Mutual information | 35 | 0.58 | 0.51 | 0.63 | 0.57 | 0.05 |
+The Liu majority-class rule predicts NR for everyone. In the three external cohorts its accuracy was
+0.636 and its sensitivity was zero. Its BA was 0.500, compared with 0.467 (95% CI 0.426–0.507) for
+the model. Pooled AUROC includes cross-cohort pairs. Intervals use 2,000 percentile bootstrap samples
+within cohort and response class, conditional on the fixed predictions. At fixed class counts the threshold-based metrics in Hugo and Gide
+cannot vary across resamples. Expression units, clinical mix and prior treatment differ by study.
 
-Stability = mean Jaccard similarity of the gene lists chosen in different folds (1 = identical).
-Gradient boosted trees had the highest balanced accuracy, but eleven combinations were within one
-standard error of it; the pre-set rule takes the one with the fewest genes.
-Source: `results/tables/bulkdisc_cv_summary.tsv`.
+![Cross-validation in Liu and observed versus predicted response rates](results/figures/report/Figure_2.png)
 
-### Validation: frozen 5-gene model (95% bootstrap CI)
+In Figure 2b the [observed and predicted counts](results/figures/report/Figure_2b_data.tsv) are
+14 and 26 of 26 in Hugo, 10 and 42 of 51 in Riaz, and 19 and 0 of 41 in Gide.
+The model called all Hugo patients responders and all Gide patients non-responders despite similar
+accuracy in those two studies. In Riaz it identified 9 of the 10 responders and made 33 false positive calls.
 
-| Cohort (R / NR) | Accuracy | Sensitivity | Specificity | AUROC |
+### Reading the external scores
+
+![Scores and labels for each patient, ordered by score within cohort](results/figures/report/Patient_detail.png)
+
+The [score plot by observed outcome](results/figures/diagnostics/external_scores.pdf) gives a second view of the same patients.
+
+The threshold was fixed at 0.5 before scoring. Gide’s maximum was 0.027, while Hugo’s minimum was 0.672.
+In a post hoc comparison restricted to the same study, responders scored higher in 572 of 996 pairs
+(AUROC 0.574, 95% CI 0.458–0.687). The primary pooled estimate uses all 3,225 pairs, including 2,229
+cross-study pairs. Both estimates use the same predictions. The [gene contributions](results/tables/revision4/diagnostics/score_breakdown.tsv)
+explain the numerical shift in logits. They cannot identify its biological or technical cause.
+
+## Exploratory findings
+
+- Four of five genes had peak detection below 2.5% in all 11 immune states. ATPIF1 was detected in
+  49.1% of exhausted CD8 cells. The sampled cells cannot establish the source of whole-tumour expression.
+- Of 100 ranked genes, 99 passed the single-cell filter. Of those, 62 had peak detection below 10%.
+  Of the other 37, 15 showed the same direction of association as in Liu.
+- The median memory-like share of classified CD8 cells was 77% in responding lesions and 38% in
+  non-responding lesions (BH q = 0.025). The nine-marker score gave AUROC 0.578 (95% CI 0.495–0.660)
+  using within-cohort pairs across all four studies, including Liu. This is separate from the five-gene model.
+
+## Data sources
+
+| Cohort | Role | Assay, therapy | Analysed (R / NR) | Source |
 |---|---|---|---|---|
-| Hugo (14 / 12) | 0.35 (0.19–0.54) | 0.36 (0.14–0.64) | 0.33 (0.08–0.58) | 0.41 (0.19–0.64) |
-| Riaz (10 / 41) | 0.61 (0.47–0.75) | 0.50 (0.20–0.80) | 0.63 (0.49–0.78) | 0.53 (0.32–0.72) |
-| Gide (19 / 22) | 0.61 (0.46–0.76) | 0.63 (0.42–0.84) | 0.59 (0.41–0.77) | 0.70 (0.52–0.85) |
-| All three (43 / 75) | 0.55 | 0.51 | 0.57 | 0.57 |
+| Liu 2019 | **Discovery** | Bulk RNA-seq, anti-PD-1 | 118 (47 / 71) | [Liu supplements](https://doi.org/10.1038/s41591-019-0654-5) MOESM3 and MOESM4 |
+| Hugo 2016 | Validation | Bulk RNA-seq, anti-PD-1 | 26 (14 / 12) | [GEO GSE78220](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE78220) |
+| Riaz 2017 | Validation | Bulk RNA-seq, nivolumab | 51 (10 / 41) | [GEO GSE91061](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE91061), [authors' repo](https://github.com/riazn/bms038_analysis) |
+| Gide 2019 | Validation | Bulk RNA-seq, anti-PD-1 monotherapy | 41 (19 / 22) | [PRJEB23709](https://www.ebi.ac.uk/ena/browser/view/PRJEB23709) (authors' processed counts + Table S1) |
+| Sade-Feldman 2018 | Exploratory | scRNA-seq of 16,291 CD45+ cells, anti-PD-1 / CTLA-4 | 19 baseline biopsies (9 / 10) | [GEO GSE120575](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE120575) |
 
-Source: `results/tables/bulkdisc_validation.tsv`, `bulkdisc_chosen.json`.
+We grouped reported patient outcomes as CR/PR versus SD/PD. [Hugo et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC4808437/) used irRECIST.
+In Riaz, the authors’ [myBOR field](https://github.com/riazn/bms038_analysis/blob/137111c38a32f8626ee6a436e14ac667bd31b1e7/data/bms038_clinical_data.csv) groups CR and PR.
+Two included patients died before assessment. They have BOR = NE and myBOR = PD, so they count as NR.
+Pretreatment refers to the start of anti-PD-1 therapy in the bulk cohorts. Replicate Hugo biopsies were averaged. The exploratory study
+defines response for the sampled lesion. Regimen counts refer to the therapy linked to each baseline biopsy. We used 19 baseline biopsies
+(5,928 cells) for response comparisons and 48 biopsies across time points for detection by state.
 
-### Exploratory: single-cell interpretation
+## Check the fourth draft without downloading data
 
-- Four of the five signature genes are detected in ≤ 2% of cells of every immune cell type; only
-  ATPIF1 is expressed by immune cells, where it points the opposite way from bulk.
-- Of the top 100 genes of the same filter (99 measured), 61 are detected in < 10% of cells of every
-  immune type; of the 38 expressed by immune cells, 15 agree in direction with bulk.
-- Memory-like cells are 77% of CD8 T cells in responders vs 38% in non-responders (q = 0.025,
-  19 patients). A bulk score built from the same nine marker genes gives a cohort-stratified AUROC
-  of 0.58 [0.49–0.66] across the four bulk cohorts.
+[Results by section](docs/HANDOFF_FOR_JIMMY.md#5-where-to-check-each-claim) · [Report archive](docs/final_report/README.md) · [Third-draft handoff](docs/HANDOFF_FOR_IVY.md)
 
-Sources: `bulkdisc_genes_singlecell_summary.tsv`, `bulkdisc_top100_singlecell_summary.tsv`,
-`state_association_pre.tsv`, `aligned_metrics.tsv`.
+The [five-gene table](results/tables/revision4/panel_expression.tsv) contains the Step 6 log2(expression + 1) values
+for all 236 patients, before gene scaling. Use cohort and sample together as the key. The Hugo alias Pt27A
+represents the average of two baseline biopsies. R and NR denote response and non-response.
+The [locked model](results/tables/revision4/locked_model.json) contains Liu means, standard deviations, weights,
+intercept and threshold. The [external scores](results/tables/revision4/external/validation_predictions.tsv) use
+1 for response and 0 for non-response.
 
-## Data (all public, no access application)
+Run the following from the repository root with Python 3.11 or newer. Only the standard library is needed.
 
-| Cohort | Role | Assay, therapy | Patients used (R / NR) | Source |
-|---|---|---|---|---|
-| Liu 2019 | **Discovery** | Bulk RNA-seq; anti-PD-1 | 118 (47 / 71) | Nat Med 2019 supplementary tables S3–S4 |
-| Hugo 2016 | Validation | Bulk RNA-seq; anti-PD-1 | 26 (14 / 12) | [GEO GSE78220](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE78220) |
-| Riaz 2017 | Validation | Bulk RNA-seq; nivolumab | 51 (10 / 41) | [GEO GSE91061](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE91061), [authors' repo](https://github.com/riazn/bms038_analysis) |
-| Gide 2019 | Validation | Bulk RNA-seq; anti-PD-1 monotherapy | 41 (19 / 22) | [PRJEB23709](https://www.ebi.ac.uk/ena/browser/view/PRJEB23709) (authors' processed counts + Table S1) |
-| Sade-Feldman 2018 | Exploratory | scRNA-seq of 16,291 CD45+ cells; anti-PD-1 / CTLA-4 | 19 pretreatment (9 / 10) | [GEO GSE120575](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE120575) |
+```bash
+python3 scripts/20_check_panel.py
+```
 
-Responder = CR/PR, non-responder = SD/PD, pretreatment samples only, one row per patient. Raw and
-processed data are git-ignored; place downloaded files in `data/raw/<cohort>/` unchanged (see
-`config/config.yaml` for file names).
+The check reconstructs both sets of 118 external scores and verifies that 56 classifications changed.
+To redraw Figures 1 and 2 and the patient plot from the archived results, install the requirements below
+and run `python scripts/19_report_figures.py --out data/processed/figure_check`.
+All [current figures](results/figures/report/) were generated from saved results.
+The complete public matrices are only needed for the checks and training workflow below.
 
-## Method in brief
+## Reproduce the full analysis
 
-1. **Preprocessing.** Genes measured in all four bulk cohorts (16,517); the 5,000 most variable in
-   Liu (no labels used); each cohort standardised gene by gene with its own samples.
-2. **Eight feature-selection methods in three families.** Filters: ANOVA F, mutual information,
-   Spearman correlation. Wrapper: recursive feature elimination with logistic regression. Embedded:
-   L1 logistic regression, elastic net, random forest, gradient boosted trees.
-3. **Twenty gene-list sizes** (5 to 100 in steps of 5), so 160 combinations.
-4. **Same classifier for all:** L2 logistic regression with balanced class weights, threshold 0.5.
-5. **Scoring in Liu only:** repeated stratified 5-fold cross-validation (10 repeats); gene selection
-   redone inside every training fold; accuracy, sensitivity, specificity, AUROC, stability.
-6. **Selection rule, committed before the results:** highest mean balanced accuracy; among
-   combinations within one standard error, the fewest genes.
-7. **Freeze and validate:** refit on all of Liu, then apply unchanged to Hugo, Riaz and Gide.
-8. **Exploratory:** where the signature genes are expressed among single-cell immune cell states.
+Use a clean checkout with Python 3.13.5 and curl. Run the commands from the repository root.
+The first preparation command downloads missing public inputs and verifies size and SHA-256
+against the [bulk manifest](scripts/bulk_validation_extensions/sources.json) and the GEO digest in
+[prepare_revision4.py](scripts/prepare_revision4.py). The second is an offline check.
+Step 6 uses the January 2017 HGNC snapshot supplied by that manifest. Additional local annotation
+files can change the mapping, so use a clean input directory. Raw files and full processing caches stay outside Git. The five-gene table is the model input extract.
 
-## Pipeline
+```bash
+python3 -m venv ../melanoma-r4-venv
+source ../melanoma-r4-venv/bin/activate
+python -m pip install -r envs/revision4-requirements.txt
+python scripts/prepare_revision4.py
+python scripts/prepare_revision4.py --check
+python scripts/06_bulk_harmonize.py
+```
 
-| Step | Script | What it does | Status |
-|---|---|---|---|
-| 0 | `00_download.py` | Fetch public files (or place them manually) | Used |
-| 1–2 | `01_sc_qc_integrate.py`, `02_sc_annotate.py` | Single-cell QC, PCA, Harmony, Leiden, marker-based cell-state labels | Used (exploratory) |
-| 3 | `03_association.py` | Cell-state proportions, responders vs non-responders | Used (exploratory) |
-| 6 | `06_bulk_harmonize.py` | Four bulk cohorts → pretreatment, one row per patient, common labels | Used |
-| 11 | `11_celltype_aligned_validation.py` | CD8 state-marker score and deconvolution in bulk | Used (exploratory) |
-| **12** | **`12_bulk_discovery_feature_selection.py`** | **Liu discovery: 8 methods × 20 sizes, selection, freeze, validation** | **Main analysis** |
-| 13 | `13_singlecell_exploratory.py` | Signature genes by immune cell state | Used (exploratory) |
-| – | `build_report_layout.py` | Lays out the exported report as Word/PDF | Report |
-| 12 (v1) | `12_v1_bulk_discovery_five_methods.py` | First version of step 12 (5 methods, 5 sizes) | Kept for the record |
-| 4, 7–10 | `04_*.py`, `07_*.py`, `08_riaz_prereg.py`, `09_loco_bulk.py`, `10_presentation_figures.py` | Original design: single-cell-derived signature and its validation | Earlier analyses |
+To rebuild the compact panel table after Step 6, run `python scripts/20_check_panel.py --from-bulk data/processed/bulk`.
 
-Run the main analysis after steps 0–2 and 6: `python scripts/12_bulk_discovery_feature_selection.py`
-(about 4 minutes), then `python scripts/13_singlecell_exploratory.py`.
+To check the archived results without selecting a new model, run these tests. The third-draft
+check refits just the archived five-gene model in Liu to isolate the effect of scaling. The
+revision check verifies the saved fold records, the winning rankings, model checksum, all 118
+external scores, baselines and intervals. Individual held-out Liu probabilities were not saved.
+The other checks reproduce the marker analysis and compare the cell-level results with GEO.
 
-## Rigor safeguards
+```bash
+python tests/test_train_only_check.py --repo .
+python tests/verify_third_draft.py
+python tests/verify_revision4.py
+python tests/verify_state_results.py
+python tests/verify_raw_detection.py
+```
 
-- **Discovery only.** Every modelling choice (method, gene count, genes, weights, threshold) was
-  made in Liu; the validation cohorts were used only to test the frozen model.
-- **No selection bias.** Gene selection is repeated inside every cross-validation training fold.
-- **Rule before results.** The selection rule and each analysis plan were committed and pushed
-  before the corresponding run (`git log -- scripts/12_bulk_discovery_feature_selection.py`).
-- **Uncertainty.** Class-stratified bootstrap confidence intervals (2,000 resamples) in validation.
-- **Reproducible.** Fixed random seed (718), seeded solvers.
-- **Disclosed limitation.** The validation cohorts were not untouched: they were examined in the
-  earlier analyses below, and they were used to test two frozen models (step 12 v1, then v2 after the
-  method list was aligned with the course material). v1 chose a 100-gene t-test filter with
-  validation accuracy 0.48; its outputs are in `results/tables/v1_bulkdisc_*`.
+For a full replay of the **revised steps**, use a fresh output directory. The first Step 12 command
+selects and saves the model. The second reads it and scores the three previously examined cohorts.
+The saved checksum includes a time stamp, so a fresh run has its own checksum. Keep each run's
+JSON, checksum and predictions together. Use the script files with LF line endings.
+
+```bash
+out="$PWD/data/processed/replay"
+python scripts/12_bulk_discovery_feature_selection.py --out "$out" --jobs 4
+python scripts/12_bulk_discovery_feature_selection.py --out "$out" --evaluate-external
+python tests/verify_revision4.py --results "$out"
+python scripts/13_singlecell_exploratory.py "$out/frozen_model.tsv" bulkdisc_genes --output-dir "$out"
+python scripts/13_singlecell_exploratory.py "$out/top100_chosen_filter.tsv" bulkdisc_top100 --output-dir "$out"
+python scripts/19_report_figures.py --tables "$out" --out "$out/figures"
+```
+
+The role labels in `config/config.yaml` belong to the earlier single-cell discovery design.
+Step 12 explicitly uses Liu for discovery and Hugo, Riaz and Gide for evaluation.
+Step 13 uses the original [cell assignments](results/tables/cell_states.tsv) from Steps 1 and 2.
+We retained the original clustering and verified the assignments against the GEO cell IDs.
+Step 3 and Step 11 provide the exploratory CD8 findings. See [results by section](docs/HANDOFF_FOR_JIMMY.md#5-where-to-check-each-claim).
+The existing [conda environment](envs/environment.yml) supports the earlier single-cell pipeline.
+
+## Reproduce the cohort diagnostics
+
+Use the environment and input preparation above. Steps 15 and 17 require the Step 6 matrices.
+Steps 16 and 18 run directly on the archived predictions. No new model or threshold is selected.
+Run the commands from the repository root.
+
+```bash
+mkdir -p results/tables/revision4/diagnostics
+python scripts/15_cohort_flow.py > results/tables/revision4/diagnostics/cohort_flow.tsv
+python scripts/16_pairwise_auc.py --predictions results/tables/revision4/external/validation_predictions.tsv --validation results/tables/revision4/external/validation.tsv --out results/tables/revision4/diagnostics/secondary_auc.tsv
+python scripts/17_score_breakdown.py
+python scripts/18_external_scores.py
+```
+
+Step 15 verifies the nine source checksums, sample eligibility, patient labels and expression values.
+It resolves the Pt27A sample alias for the averaged Hugo patient and keeps reused patient IDs separate by study.
+Two repeated numeric labels in Gide fall outside the 16,517 shared genes. Step 16 checks the original metrics
+and bootstraps patients within cohort and class, using the archived seed and 2,000 draws.
+Step 17 reconstructs all 118 external scores from the locked model. Step 18 creates the supporting score plot. Step 19 draws the figures used in the fourth draft.
+
+## Version history
+
+- The 100-gene run used five selectors and five sizes. Its external accuracy was 0.483.
+  See `scripts/12_v1_bulk_discovery_five_methods.py` and `results/tables/v1_bulkdisc_*`.
+- The third draft used cohort-specific scaling and reached 0.551. Its original Step 12
+  is preserved verbatim as `scripts/12_v2_cohort_scaling.py`. The new Step 12 imports its
+  scoring and classifier functions. Running the old script directly would write historical paths.
+  The original tables are `results/tables/bulkdisc_*`.
+- The [fourth draft](docs/final_report/Final_Report_Fourth_Draft.pdf) uses [corrected results](results/tables/revision4)
+  and [new figures](results/figures/report). Fixed Liu scaling changed 56 of 118 calls and yielded accuracy 0.449.
+  Supporting checks include the [sample flow](results/tables/revision4/diagnostics/cohort_flow.tsv),
+  [within-study comparison](results/tables/revision4/diagnostics/secondary_auc.tsv)
+  and [coefficient breakdown](results/tables/revision4/diagnostics/score_breakdown.tsv).
+  Edit [the fourth draft in Word](docs/final_report/Final_Report_Fourth_Draft.docx). The older layout script and Step 14 draw earlier layouts.
 
 ## Earlier analyses (kept for the record)
 
@@ -168,34 +237,7 @@ Write-ups: [`docs/STEP4_RESULTS.md`](docs/STEP4_RESULTS.md), [`docs/STEP7_RESULT
 [`docs/bulk_validation_extensions/`](docs/bulk_validation_extensions/README.md),
 [`docs/PROJECT_SUMMARY.md`](docs/PROJECT_SUMMARY.md) (presentation of Dec 1). Figures: `results/figures/presentation/`.
 
-## Quick start
-
-```bash
-conda env create -f envs/environment.yml
-conda activate melanoma-ici
-python scripts/run_all.py --single-cell-only          # steps 1-3 (single-cell)
-python scripts/06_bulk_harmonize.py                   # bulk cohorts
-python scripts/12_bulk_discovery_feature_selection.py # main analysis
-python scripts/13_singlecell_exploratory.py           # exploratory
-```
-
-All paths, gene sets and the random seed live in `config/config.yaml`; the settings of step 12 are
-at the top of its script.
-
-## Repository layout
-
-```
-config/config.yaml        paths, seed, cohorts, marker genes
-envs/environment.yml      conda environment
-scripts/                  numbered steps + shared helpers
-results/tables/           every number in the report (bulkdisc_* = current; v1_bulkdisc_* = first version)
-results/figures/          fig14, fig15 = report figures; fig1-fig13 and presentation/ = earlier analyses
-docs/final_report/        report drafts (Third Draft is current)
-docs/                     handoff, earlier write-ups, pre-registrations, AI-tool log
-data/                     raw/ and processed/ (git-ignored)
-```
-
 ## AI tool use
 
-Code, documentation drafts and figures were produced with help from Claude (Anthropic) and
-reviewed and run by the team; details in [`docs/ai_tools.md`](docs/ai_tools.md), as the course requires.
+Claude (Anthropic) assisted with the original work. Codex (OpenAI) assisted with the December 13
+checks, code changes, analysis runs, tables, figures and report edits. See the [tool log](docs/ai_tools.md).

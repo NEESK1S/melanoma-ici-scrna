@@ -1,0 +1,6 @@
+gene	coefficient	bulk_higher_in	top_cell_state	top_state_mean	top_state_frac_expressing	max_frac_any_state	singlecell_higher_in	singlecell_p	direction_agrees
+CDON	-0.5594011639993655	non-responders	CD8_exhausted	0.02	0.0	0.005420054200542005	non-responders	0.596	True
+UNC80	-0.5764536182326856	non-responders	T_mixed	0.03	0.02	0.024279210925644917	responders	0.488	False
+RIMS2	-0.47684646897392	non-responders	DC	0.08	0.02	0.017543859649122806	responders	0.775	False
+ATPIF1	0.7641845155308912	responders	CD8_exhausted	4.17	0.49	0.49070631970260226	non-responders	0.03	False
+MYRF	-0.5678874439353985	non-responders	DC	0.09	0.02	0.023391812865497075	non-responders	0.129	True

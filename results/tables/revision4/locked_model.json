@@ -1,0 +1,94 @@
+{
+  "provenance": {
+    "utc": "2026-12-13T10:06:46.424726+00:00",
+    "python": "3.13.5",
+    "numpy": "2.1.3",
+    "pandas": "3.0.6",
+    "sklearn": "1.6.1",
+    "scipy": "1.15.3",
+    "original_sha256": "dd209f7bb1c65489f8aacf7436ab1e65ca20a30ba9fd3842555a600a4dd53088",
+    "correction_sha256": "bfeda06415875dfc9b79c9c7560f101c69bbac3bd58a581e2cfa3a56c50a8b9b"
+  },
+  "seed": 718,
+  "cohort": "liu",
+  "n": 118,
+  "responders": 47,
+  "n_genes_common": 16517,
+  "n_genes_analysed": 5000,
+  "method": "Filter: Spearman correlation",
+  "n_genes": 5,
+  "classifier": "L2 logistic, C=1, balanced classes",
+  "threshold": 0.5,
+  "intercept": -0.1535953369334963,
+  "features": [
+    {
+      "gene": "CDON",
+      "mean": 3.911309322033898,
+      "scale": 1.1406733660272548,
+      "variance": 1.3122565461516735,
+      "coefficient": -0.5594011639993655,
+      "higher_in": "non-responders",
+      "selection_frequency_in_cv": 0.68
+    },
+    {
+      "gene": "UNC80",
+      "mean": 1.3950237288135585,
+      "scale": 1.1163923603056445,
+      "variance": 1.2569843115688832,
+      "coefficient": -0.5764536182326856,
+      "higher_in": "non-responders",
+      "selection_frequency_in_cv": 0.78
+    },
+    {
+      "gene": "RIMS2",
+      "mean": 2.06187372881356,
+      "scale": 1.977449222405263,
+      "variance": 3.943726841098797,
+      "coefficient": -0.47684646897392,
+      "higher_in": "non-responders",
+      "selection_frequency_in_cv": 0.44
+    },
+    {
+      "gene": "ATPIF1",
+      "mean": 5.933962711864406,
+      "scale": 1.024240665475153,
+      "variance": 1.0580353420165143,
+      "coefficient": 0.7641845155308912,
+      "higher_in": "responders",
+      "selection_frequency_in_cv": 0.34
+    },
+    {
+      "gene": "MYRF",
+      "mean": 1.8203601694915255,
+      "scale": 1.3624878636150402,
+      "variance": 1.8722396159213384,
+      "coefficient": -0.5678874439353985,
+      "higher_in": "non-responders",
+      "selection_frequency_in_cv": 0.46
+    }
+  ],
+  "cv": {
+    "method": "Filter: Spearman correlation",
+    "n_genes": 5,
+    "accuracy": 0.605,
+    "sensitivity": 0.538,
+    "specificity": 0.65,
+    "balanced_accuracy": 0.594,
+    "AUROC": 0.637,
+    "balanced_accuracy_se": 0.016,
+    "stability_jaccard": 0.19892857142857143,
+    "within_one_se": true,
+    "chosen": true
+  },
+  "always_NR": {
+    "accuracy": 0.6016949152542372,
+    "sensitivity": 0.0,
+    "specificity": 1.0,
+    "balanced_accuracy": 0.5,
+    "AUROC": 0.5
+  },
+  "cv_design": "10 repeats of stratified 5-fold CV for model selection",
+  "selection": "Fewest genes within one fold-based SE of peak mean BA, then highest AUROC",
+  "gene_coverage_sha256": "af4a46dc13bd3c550a416a6efe44035b85d216666466a2142b6c5e7e429cc9d9",
+  "liu_input_sha256": "c372eb08eebf7fe3899b5ad4e769001d738c9954efcdb807d723db01ab6893cd"
+}

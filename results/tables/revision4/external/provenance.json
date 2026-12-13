@@ -1,0 +1,23 @@
+{
+  "provenance": {
+    "utc": "2026-12-13T10:07:06.888852+00:00",
+    "python": "3.13.5",
+    "numpy": "2.1.3",
+    "pandas": "3.0.6",
+    "sklearn": "1.6.1",
+    "scipy": "1.15.3",
+    "original_sha256": "dd209f7bb1c65489f8aacf7436ab1e65ca20a30ba9fd3842555a600a4dd53088",
+    "correction_sha256": "bfeda06415875dfc9b79c9c7560f101c69bbac3bd58a581e2cfa3a56c50a8b9b"
+  },
+  "model_sha256": "83986b1e7910df80f59b9ce11c78d9c908aaade1058d4d6be3deeac4d38c32e6",
+  "inputs_sha256": {
+    "hugo": "4db92a0985ce7d28cc9c782a3506444671fb91e29e26f9a06ed70edcda33c61d",
+    "riaz": "088751a4310d708f83e6b856c80e6ebeeecc89f7d43f6c2b38d31fd0d4616d51",
+    "gide": "ae2bb51789a616fc28b09fe275094ec126572affe513bbcef158048991bddc11"
+  },
+  "seed": 718,
+  "bootstrap_replicates": 2000,
+  "uncertainty": "95% percentile intervals conditional on fixed scores, resampling within cohort and class",
+  "pooled": "Patients concatenated, including cross-cohort pairs in AUROC",
+  "caveat": "Additional evaluation on previously examined cohorts. No refitting or re-selection."
+}

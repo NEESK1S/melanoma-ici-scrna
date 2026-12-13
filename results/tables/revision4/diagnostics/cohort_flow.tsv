@@ -1,0 +1,5 @@
+cohort	unit	raw_profiles	excluded_profiles	retained_profiles	patients	R	NR	raw_gene_rows	processed_gene_rows
+liu	TPM	121	on-PD-1=1, mixed=2	118	118	47	71	20848	20848
+hugo	FPKM	28	on-treatment=1	27	26	14	12	25268	25268
+riaz	FPKM	109	on-treatment=58	51	51	10	41	22187	22187
+gide	normalised counts	91	combination=41, monotherapy EDT=9	41	41	19	22	22300	22298
