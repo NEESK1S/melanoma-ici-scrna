@@ -1,5 +1,7 @@
 # Final report
 
+**Submitted version: [Group8_Final_Report.pdf](Group8_Final_Report.pdf)** · [Word file](Group8_Final_Report.docx). These are copies of the fourth draft under the submission name.
+
 **[Fourth draft PDF](Final_Report_Fourth_Draft.pdf)** · [Editable Word file](Final_Report_Fourth_Draft.docx) · [Ivy’s handoff for Jimmy](../HANDOFF_FOR_JIMMY.md)
 
 The fourth draft evaluates a five-gene expression model trained in Liu and tested in Hugo, Riaz and Gide. It uses training-fold preprocessing and the final Liu scaling parameters for each external patient. See [the model and results](../../results/tables/revision4/) and [the report figures](../../results/figures/report/).
