@@ -123,7 +123,9 @@ Run the following from the repository root with Python 3.11 or newer. Only the s
 python3 scripts/20_check_panel.py
 ```
 
-The check reconstructs both sets of 118 external scores and verifies that 56 classifications changed.
+The check reconstructs both sets of 118 external scores and verifies the [changes by cohort](results/tables/revision4/diagnostics/scaling_changes.tsv).
+Of the 56 changed calls, 34 went from correct to incorrect and 22 went from incorrect to correct.
+To regenerate that table, run `python3 scripts/20_check_panel.py --write-comparison`.
 To redraw Figures 1 and 2 and the patient plot from the archived results, install the requirements below
 and run `python scripts/19_report_figures.py --out data/processed/figure_check`.
 All [current figures](results/figures/report/) were generated from saved results.

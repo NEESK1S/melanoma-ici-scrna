@@ -4,7 +4,7 @@ Ivy Huang · 13 December 2026
 
 Jimmy, I started from [your third draft](final_report/Final_Report_Third_Draft.pdf) and [your notes for me](HANDOFF_FOR_IVY.md). The new files are the **[fourth draft PDF](final_report/Final_Report_Fourth_Draft.pdf)** and [editable Word copy](final_report/Final_Report_Fourth_Draft.docx). I kept your original files in place.
 
-**The five genes stayed the same. External accuracy changed from 65/118 to 53/118.** I checked that difference patient by patient. If you have five minutes, read Figure 2b and Table 3 on page 4, then the paragraph on prior use of the validation cohorts on page 5.
+**The five genes stayed the same. The model classified 53 of 118 external patients correctly, down from 65.** To check this yourself, run `python3 scripts/20_check_panel.py` from the project root with Python 3.11 or later. It checks the model checksum, recalculates both sets of scores and compares them with the [changes by cohort](../results/tables/revision4/diagnostics/scaling_changes.tsv). It runs offline and leaves the files unchanged.
 
 ## 1. What changed since your draft
 
@@ -43,11 +43,14 @@ The fold means describe a selection procedure. Genes were selected again within 
 
 Circles show observed response rates. Diamonds show the fraction classified as responders. The lines show the gap between the two rates. Table 3 gives the performance metrics and their bootstrap intervals.
 
-| Cohort | Observed responders | Predicted responders | Correct classifications |
-|---|---:|---:|---:|
-| Hugo | 14/26 | 26/26 | 14/26 |
-| Riaz | 10/51 | 42/51 | 17/51 |
-| Gide | 19/41 | 0/41 | 22/41 |
+| Cohort | Observed responders | Predicted responders in draft 4 | Correct in draft 3 | Correct in draft 4 | Changed calls |
+|---|---:|---:|---:|---:|---:|
+| Hugo | 14/26 | 26/26 | 9 | 14 | 13 |
+| Riaz | 10/51 | 42/51 | 31 | 17 | 22 |
+| Gide | 19/41 | 0/41 | 25 | 22 | 21 |
+| **Total** | **43/118** | **68/118** | **65** | **53** | **56** |
+
+Riaz accounted for the largest drop. Of its 22 changed calls, 18 went from correct to incorrect and four went the other way.
 
 Hugo and Gide both had about 54% accuracy despite opposite predictions. In Gide the highest score was 0.027, so the cutoff missed all 19 responders even though the AUROC was 0.696. In Riaz, 9 of the 42 predicted responders actually responded. That gives 33 false positives and one missed responder. The [patient plot](../results/figures/report/Patient_detail.png) shows the individual scores.
 
@@ -62,6 +65,10 @@ Three AUROCs answer different questions. **0.508** is the main pooled result in 
 
 ## 5. Where to check each claim
 
+**What I reran.** I rebuilt the bulk matrices, reran all 160 comparisons in Liu and saved the fitted model before scoring Hugo, Riaz and Gide. The [external run record](../results/tables/revision4/external/provenance.json) ties those scores to the [model checksum](../results/tables/revision4/locked_model.sha256). I also recalculated immune-cell detection for the five genes and the top 100.
+
+**What I reused.** I kept the original [cell assignments](../results/tables/cell_states.tsv) and checked the cell IDs against GEO. I rechecked the CD8 and nine-marker results using the saved tables. The [earlier state–abundance and cohort comparisons](bulk_validation_extensions/README.md) are separate exploratory analyses.
+
 | Report section | Files |
 |---|---|
 | Data and Table 1 | [Cohort flow](../results/tables/revision4/diagnostics/cohort_flow.tsv), [sample counts](../results/tables/qc_per_sample.tsv), [input checks](../scripts/15_cohort_flow.py) |
@@ -72,7 +79,7 @@ Three AUROCs answer different questions. **0.508** is the main pooled result in 
 | Sections 4.3 and 4.4 | [Five genes](../results/tables/revision4/bulkdisc_genes_singlecell_summary.tsv), [top 100](../results/tables/revision4/bulkdisc_top100_singlecell_summary.tsv), [CD8 states](../results/tables/state_association_pre.tsv), [nine markers](../results/tables/aligned_metrics.tsv) |
 | Prior versions | [Third-draft scores](../results/tables/bulkdisc_validation_predictions.tsv), [same-weight comparison](../tests/verify_third_draft.py) |
 
-For a quick check, run `python3 scripts/20_check_panel.py` from the project root with Python 3.11 or later. It uses the saved panel data and compares both sets of 118 scores without downloading anything or training again. The [README](../README.md) has the full workflow. The unversioned `bulkdisc_*` results directly under `results/tables/` belong to draft 3.
+Use `results/tables/revision4/` for the fourth draft. The `bulkdisc_*` files directly under `results/tables/` belong to draft 3. The [full workflow](../README.md#reproduce-the-full-analysis) explains how to fetch and verify the public inputs and rebuild the matrices. Raw downloads and full clinical caches stay local. The archived Liu cross-validation files contain fold metrics and ranked genes. Individual held-out Liu scores were not saved.
 
 ## 6. Before submission
 
