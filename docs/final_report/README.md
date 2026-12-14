@@ -6,7 +6,7 @@
 
 The fourth draft evaluates a five-gene expression model trained in Liu and tested in Hugo, Riaz and Gide. It uses training-fold preprocessing and the final Liu scaling parameters for each external patient. See [the model and results](../../results/tables/revision4/) and [the report figures](../../results/figures/report/).
 
-The report, code link, team contributions and AI disclosure fit on pages 1–5. Page 6 contains references. Both authors should review the statements on page 5 before submission.
+The report, code link, team contributions and AI disclosure fit on pages 1–5. Page 6 contains references. The repository is public, so the code link on page 5 opens without signing in.
 
 ## Edits to the fourth draft on Dec 13 (Jimmy)
 

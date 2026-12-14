@@ -3,9 +3,37 @@
 **02-718 Computational Medicine, Fall 2026 · Group 8**
 Po-Kuan (Jimmy) Lee (jimmylee) · Ziyi (Ivy) Huang (ziyihuan)
 
-**[Fourth draft PDF](docs/final_report/Final_Report_Fourth_Draft.pdf) · [Word](docs/final_report/Final_Report_Fourth_Draft.docx) · [Handoff for Jimmy](docs/HANDOFF_FOR_JIMMY.md) · [Model](results/tables/revision4) · [Diagnostics](results/tables/revision4/diagnostics)**
+**[Final report (PDF)](docs/final_report/Group8_Final_Report.pdf) · [Word](docs/final_report/Group8_Final_Report.docx) · [Model](results/tables/revision4) · [Diagnostics](results/tables/revision4/diagnostics) · [Where to check each claim](docs/HANDOFF_FOR_JIMMY.md#5-where-to-check-each-claim)**
 
-## Can a five-gene model identify responders at another centre?
+## Start here
+
+This repository holds the code, result tables and figures behind the final report submitted on December 14, 2026.
+
+| To do this | Go here |
+|---|---|
+| Read the report | [`docs/final_report/Group8_Final_Report.pdf`](docs/final_report/Group8_Final_Report.pdf) |
+| See the main method (Section 3 of the report) | [`scripts/12_bulk_discovery_feature_selection.py`](scripts/12_bulk_discovery_feature_selection.py) |
+| See the fitted five-gene model | [`results/tables/revision4/locked_model.json`](results/tables/revision4/locked_model.json) |
+| Check Table 2 (cross-validation in Liu) | [`results/tables/revision4/cv_summary.tsv`](results/tables/revision4/cv_summary.tsv) |
+| Check Table 3 (external results) | [`results/tables/revision4/external/validation.tsv`](results/tables/revision4/external/validation.tsv) |
+| Check every external score in under a minute, with no downloads | `python3 scripts/20_check_panel.py` ([details](#check-the-reported-results-without-downloading-data)) |
+| Rerun everything from the public data | [Reproduce the full analysis](#reproduce-the-full-analysis) |
+
+### Repository layout
+
+| Folder | Contents |
+|---|---|
+| [`scripts/`](scripts) | Analysis steps, numbered in the order they were written. **Steps 6, 12, 13 and 15–20 produce the main results of the final report.** Steps 1–3 and 11 supply the exploratory CD8 T-cell results in Section 4.4. The remaining steps belong to the earlier single-cell discovery design and are kept for the record. |
+| [`results/tables/revision4/`](results/tables/revision4) | Final results: cross-validation, locked model, external predictions and diagnostics. Other files in `results/tables/` come from earlier analyses. |
+| [`results/figures/report/`](results/figures/report) | Figures 1 and 2 of the report and the per-patient plot. |
+| [`tests/`](tests) | Scripts that recompute the reported numbers from the saved tables. |
+| [`docs/final_report/`](docs/final_report) | The submitted report and its earlier drafts. |
+| [`docs/`](docs) | Working notes between the two authors, earlier write-ups and the [AI tool log](docs/ai_tools.md). |
+| [`envs/`](envs) | Package versions. `revision4-requirements.txt` is the one used for the final results. |
+| `config/`, `Snakefile` | Settings and workflow for the earlier single-cell pipeline only. |
+| `data/` | Empty in Git. Public inputs are downloaded here by `scripts/prepare_revision4.py`. |
+
+## Can a five-gene model identify responders at another center?
 
 We trained on 118 pretreatment bulk RNA-seq profiles from Liu. We then applied the same gene-wise means,
 standard deviations, weights and decision threshold to 118 patients across Hugo, Riaz and Gide.
@@ -82,7 +110,7 @@ explain the numerical shift in logits. They cannot identify its biological or te
 ## Exploratory findings
 
 - Four of five genes had peak detection below 2.5% in all 11 immune states. ATPIF1 was detected in
-  49.1% of exhausted CD8 cells. The sampled cells cannot establish the source of whole-tumour expression.
+  49.1% of exhausted CD8 cells. The sampled cells cannot establish the source of whole-tumor expression.
 - Of 100 ranked genes, 99 passed the single-cell filter. Of those, 62 had peak detection below 10%.
   Of the other 37, 15 showed the same direction of association as in Liu.
 - The median memory-like share of classified CD8 cells was 77% in responding lesions and 38% in
@@ -91,7 +119,7 @@ explain the numerical shift in logits. They cannot identify its biological or te
 
 ## Data sources
 
-| Cohort | Role | Assay, therapy | Analysed (R / NR) | Source |
+| Cohort | Role | Assay, therapy | Analyzed (R / NR) | Source |
 |---|---|---|---|---|
 | Liu 2019 | **Discovery** | Bulk RNA-seq, anti-PD-1 | 118 (47 / 71) | [Liu supplements](https://doi.org/10.1038/s41591-019-0654-5) MOESM3 and MOESM4 |
 | Hugo 2016 | Validation | Bulk RNA-seq, anti-PD-1 | 26 (14 / 12) | [GEO GSE78220](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE78220) |
@@ -106,7 +134,7 @@ Pretreatment refers to the start of anti-PD-1 therapy in the bulk cohorts. Repli
 defines response for the sampled lesion. Regimen counts refer to the therapy linked to each baseline biopsy. We used 19 baseline biopsies
 (5,928 cells) for response comparisons and 48 biopsies across time points for detection by state.
 
-## Check the fourth draft without downloading data
+## Check the reported results without downloading data
 
 [Results by section](docs/HANDOFF_FOR_JIMMY.md#5-where-to-check-each-claim) · [Report archive](docs/final_report/README.md) · [Third-draft handoff](docs/HANDOFF_FOR_IVY.md)
 
@@ -205,7 +233,7 @@ Step 15 verifies the nine source checksums, sample eligibility, patient labels a
 It resolves the Pt27A sample alias for the averaged Hugo patient and keeps reused patient IDs separate by study.
 Two repeated numeric labels in Gide fall outside the 16,517 shared genes. Step 16 checks the original metrics
 and bootstraps patients within cohort and class, using the archived seed and 2,000 draws.
-Step 17 reconstructs all 118 external scores from the locked model. Step 18 creates the supporting score plot. Step 19 draws the figures used in the fourth draft.
+Step 17 reconstructs all 118 external scores from the locked model. Step 18 creates the supporting score plot. Step 19 draws the figures used in the final report.
 
 ## Version history
 
@@ -215,12 +243,12 @@ Step 17 reconstructs all 118 external scores from the locked model. Step 18 crea
   is preserved verbatim as `scripts/12_v2_cohort_scaling.py`. The new Step 12 imports its
   scoring and classifier functions. Running the old script directly would write historical paths.
   The original tables are `results/tables/bulkdisc_*`.
-- The [fourth draft](docs/final_report/Final_Report_Fourth_Draft.pdf) uses [corrected results](results/tables/revision4)
+- The [final report](docs/final_report/Group8_Final_Report.pdf) (fourth draft) uses [corrected results](results/tables/revision4)
   and [new figures](results/figures/report). Fixed Liu scaling changed 56 of 118 calls and yielded accuracy 0.449.
   Supporting checks include the [sample flow](results/tables/revision4/diagnostics/cohort_flow.tsv),
   [within-study comparison](results/tables/revision4/diagnostics/secondary_auc.tsv)
   and [coefficient breakdown](results/tables/revision4/diagnostics/score_breakdown.tsv).
-  Edit [the fourth draft in Word](docs/final_report/Final_Report_Fourth_Draft.docx). The older layout script and Step 14 draw earlier layouts.
+  The older layout script and Step 14 draw earlier layouts. The [report archive](docs/final_report/README.md) lists the final wording edits.
 
 ## Earlier analyses (kept for the record)
 
@@ -242,4 +270,5 @@ Write-ups: [`docs/STEP4_RESULTS.md`](docs/STEP4_RESULTS.md), [`docs/STEP7_RESULT
 ## AI tool use
 
 Claude (Anthropic) assisted with the original work. Codex (OpenAI) assisted with the December 13
-checks, code changes, analysis runs, tables, figures and report edits. See the [tool log](docs/ai_tools.md).
+checks, code changes, analysis runs, tables, figures and report edits. Claude also assisted with the final
+review and wording edits on December 13. The authors are responsible for the submitted work. See the [tool log](docs/ai_tools.md).
